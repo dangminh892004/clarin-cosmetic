@@ -31,22 +31,6 @@ if (!$product) {
     <title>Chi tiết sản phẩm - Clarins</title>
     <link rel="stylesheet" href="../style.css">
 </head>
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        background-color: #f8f9fa;
-        color: #343a40;
-    }
-    h2 {
-        margin-top: 20px;
-    }
-    a {
-        text-decoration: none;
-    }
-    a:hover {
-        text-decoration: underline;
-    }
-</style>
 <body>
 
 <h2 style="text-align: center; color: #b30059;">Chi tiết sản phẩm</h2>

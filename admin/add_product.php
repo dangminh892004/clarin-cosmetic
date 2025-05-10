@@ -1,69 +1,67 @@
 <?php
-session_start();
+include 'includes/header.php';
+include 'includes/sidebar.php';
 
-// // Kiểm tra nếu người dùng không phải admin thì chuyển hướng về trang chủ
-// if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-//     header('Location: index.php');
-//     exit;
-// }
+include '../db.php';
 
-// include '../db.php'; // Include database connection
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    // Lấy dữ liệu từ form
+    $name = mysqli_real_escape_string($conn, $_POST['name']);
+    $brand = mysqli_real_escape_string($conn, $_POST['brand']);
+    $category = mysqli_real_escape_string($conn, $_POST['category']);
+    $price = mysqli_real_escape_string($conn, $_POST['price']);
+    $description = mysqli_real_escape_string($conn, $_POST['description']);
+    $image_url = mysqli_real_escape_string($conn, $_POST['image_url']);
+    $is_top_selling = isset($_POST['is_top_selling']) ? 1 : 0;
 
-// // Kiểm tra nếu form được submit
-// if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-//     $name = $_POST['name'];
-//     $price = $_POST['price'];
-//     $description = $_POST['description'];
-//     $image = $_FILES['image']['name'];
+    // Thêm sản phẩm vào cơ sở dữ liệu
+    $query = "INSERT INTO `products` (`name`, `brand`, `category`, `price`, `description`, `image_url`, `is_top_selling`) 
+              VALUES ('$name', '$brand', '$category', '$price', '$description', '$image_url', '$is_top_selling')";
 
-//     // Di chuyển file ảnh tải lên
-//     $image_path = 'images/products/' . basename($image);
-//     move_uploaded_file($_FILES['image']['tmp_name'], $image_path);
+    try {
+        $result = mysqli_query($conn, $query);
 
-//     // Thêm sản phẩm vào cơ sở dữ liệu
-//     $sql = "INSERT INTO products (name, price, description, image) VALUES ('$name', '$price', '$description', '$image_path')";
-//     if (mysqli_query($conn, $sql)) {
-//         header('Location: index.php'); // Quay lại trang index sau khi thêm sản phẩm
-//         exit;
-//     } else {
-//         echo "Lỗi khi thêm sản phẩm: " . mysqli_error($conn);
-//     }
-// }
-
-// ?>
-
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Thêm Sản Phẩm</title>
-    <link rel="stylesheet" href="../admin/css/admin-style.css">
-</head>
-<body>
-
-<?php include 'includes/header.php'; ?>
-<?php include 'includes/sidebar.php'; ?>
+        if ($result) {
+            echo "Sản phẩm đã được thêm thành công!";
+        } else {
+            echo "Lỗi: " . mysqli_error($conn);
+        }
+    } catch (mysqli_sql_exception $e) {
+        http_response_code(500);
+        exit(json_encode([
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ]));
+    }
+}
+?>
 
 <div class="main-content">
-    <h1>Thêm Sản Phẩm Mới</h1>
-    <form method="POST" enctype="multipart/form-data">
-        <label for="name">Tên sản phẩm</label>
-        <input type="text" id="name" name="name" required>
+    <h2>Thêm sản phẩm</h2>
+    <form action="" method="POST" enctype="multipart/form-data" class="admin-form">
+        <label for="name">Tên sản phẩm:</label>
+        <input type="text" name="name" id="name" required>
 
-        <label for="price">Giá</label>
-        <input type="text" id="price" name="price" required>
+        <label for="brand">Thương hiệu:</label>
+        <input type="text" name="brand" id="brand" required>
 
-        <label for="description">Mô tả</label>
-        <textarea id="description" name="description" required></textarea>
+        <label for="brand">Danh mục:</label>
+        <input type="text" name="category" id="category" required>
 
-        <label for="image">Ảnh sản phẩm</label>
-        <input type="file" id="image" name="image" required>
+        <label for="price">Giá:</label>
+        <input type="text" name="price" id="price" required>
 
-        <button type="submit">Thêm sản phẩm</button>
+        <label for="image_url">URL ảnh sẳn phẩm:</label>
+        <input type="text" name="image_url" id="image_url" required>
+
+        <label for="description">Mô tả:</label>
+        <textarea name="description" id="description" rows="5"></textarea>
+
+        <label for="is_top_selling">Bán chạy</label>
+        <input type="checkbox" name="is_top_selling" id="is_top_selling" value="1">
+
+        <button type="submit" class="btn-submit">Thêm</button>
     </form>
 </div>
 
 <?php include 'includes/footer.php'; ?>
-
-</body>
-</html>

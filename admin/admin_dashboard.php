@@ -7,30 +7,70 @@ include('includes/sidebar.php');
 include('../db.php');
 
 // Hàm lấy tổng số sản phẩm
-function getTotalProducts($conn) {
+function getTotalProducts($conn)
+{
     $result = mysqli_query($conn, "SELECT COUNT(*) AS total FROM products");
-    $data = mysqli_fetch_assoc($result);
-    return $data['total'];
+    
+    try {
+        $data = mysqli_fetch_assoc($result);
+        return $data['total'];
+    } catch (mysqli_sql_exception $e) {
+        http_response_code(500);
+        
+        // Trả về lỗi ở dạng JSON
+        header('Content-Type: application/json');
+        exit(json_encode([
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ]));
+    }
 }
 
 // Hàm lấy tổng số đơn hàng
-function getTotalOrders($conn) {
+function getTotalOrders($conn)
+{
     $result = mysqli_query($conn, "SELECT COUNT(*) AS total FROM orders");
-    $data = mysqli_fetch_assoc($result);
-    return $data['total'];
+    try {
+        $data = mysqli_fetch_assoc($result);
+        return $data['total'];
+    } catch (mysqli_sql_exception $e) {
+        http_response_code(500);
+
+        // Trả về lỗi ở dạng JSON
+        header('Content-Type: application/json');
+        exit(json_encode([
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ]));
+    }
 }
 
 // Hàm lấy tổng doanh thu
-function getTotalRevenue($conn) {
+function getTotalRevenue($conn)
+{
     $result = mysqli_query($conn, "SELECT SUM(total_amount) AS revenue FROM orders");
-    $data = mysqli_fetch_assoc($result);
-    return $data['revenue'] ?? 0;
+    
+    try {
+        $data = mysqli_fetch_assoc($result);
+        return $data['revenue'] ?? 0;
+    } catch (mysqli_sql_exception $e) {
+        http_response_code(500);
+
+        // Trả về lỗi ở dạng JSON
+        header('Content-Type: application/json');
+        exit(json_encode([
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ]));
+    }
 }
 ?>
 
 <!-- Giao diện chính của Dashboard -->
 <link rel="stylesheet" href="css/admin-style.css">
 <script src="js/admin-script.js"></script>
+
+<?php include(dirname(__DIR__) . "/utils/tag-includes.php"); ?>
 
 <div class="main-content">
     <h1>Trang Quản Trị - Thống Kê</h1>

@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $_SESSION['role'] = $user['role'];
 
         if ($_SESSION['role'] === 'admin') {
-            header("Location: admin/index.php");
+            header("Location: admin/admin_dashboard.php");
         } else {
             header("Location: public/index.php");
         }

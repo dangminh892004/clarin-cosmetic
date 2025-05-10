@@ -1,26 +1,14 @@
 <?php
 session_start();
-include '../db.php'; // Đảm bảo file kết nối cơ sở dữ liệu được bao gồm
-$total_quantity = 0; // Khởi tạo giá trị mặc định
 
-if (isset($_SESSION['cart'])) {
-    foreach ($_SESSION['cart'] as $item) {
-        $total_quantity += $item['quantity']; // Tính tổng số lượng sản phẩm trong giỏ hàng
-    }
-}
 // Kiểm tra đăng nhập
 $is_logged_in = isset($_SESSION['user_id']);
-$user_name = 'Người dùng'; // Giá trị mặc định nếu không tìm thấy tên
 
-if ($is_logged_in) {
-    $user_id = $_SESSION['user_id'];
-    $stmt = $conn->prepare("SELECT name FROM users WHERE user_id = ?");
-    $stmt->bind_param("i", $user_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
-        $user_name = htmlspecialchars($row['name']); // Lấy tên từ cột 'name'
+// Tính tổng sản phẩm
+$total_quantity = 0;
+if (isset($_SESSION['cart'])) {
+    foreach ($_SESSION['cart'] as $item) {
+        $total_quantity += $item['quantity'];
     }
 }
 ?>
@@ -47,22 +35,18 @@ if ($is_logged_in) {
             <li><a href="contact_us.php">Liên hệ</a></li>
         </ul>
         <div class="navbar-icons">
-    <?php if ($is_logged_in): ?>
-        <span class="user-greeting">
-            Xin chào, <?= $user_name ?>!
-        </span>
-        <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
-    <?php else: ?>
-        <a href="../login.php" class="icon"><i class="fas fa-user"></i> Đăng nhập</a>
-        <a href="../register.php" class="icon"><i class="fas fa-user-plus"></i> Đăng ký</a>
-    <?php endif; ?>
-    <a href="javascript:void(0);" class="icon" onclick="openCartPopup()">
-        <i class="fas fa-shopping-cart"></i> Giỏ hàng (<?= $total_quantity ?>)
-    </a>
-    </div>
+            <?php if ($is_logged_in): ?>
+                <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+            <?php else: ?>
+                <a href="../login.php" class="icon"><i class="fas fa-user"></i> Đăng nhập</a>
+                <a href="../register.php" class="icon"><i class="fas fa-user-plus"></i> Đăng ký</a>
+            <?php endif; ?>
+            <a href="javascript:void(0);" class="icon" onclick="openCartPopup()">
+                <i class="fas fa-shopping-cart"></i> Giỏ hàng (<?= $total_quantity ?>)
+            </a>
+        </div>
     </div>
 </nav>
-
 
 <!-- Hero -->
 <div class="hero" style="background-image: url('images/background.jpg');">
