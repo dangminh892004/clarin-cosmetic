@@ -28,6 +28,7 @@ if (isset($_SESSION['cart'])) {
         <a href="index.php" class="logo">
             <img src="../images/logo.png" alt="Clarins Logo" class="logo-img">
         </a>
+        <h1>skibidi</h1>
         <ul class="navbar-links">
             <li><a href="index.php">Trang Chủ</a></li>
             <li><a href="featured_products.php">Sản phẩm bán chạy</a></li>
