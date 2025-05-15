@@ -28,7 +28,7 @@ $status = 'Pending'; // Hoặc 'Đang xử lý'
 // Insert đơn hàng vào bảng orders
 $sql = "INSERT INTO orders (user_id, order_date, total_amount, status) 
         VALUES (?, ?, ?, ?)";
-$stmt = $conn->prepare($sql);
+$stmt = $con->prepare($sql);
 $stmt->bind_param("isds", $user_id, $order_date, $total_amount, $status);
 
 if ($stmt->execute()) {
