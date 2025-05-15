@@ -19,15 +19,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if ($row > 0) {
                 $_SESSION['error'] = "Email đã tồn tại!";
             } else {
-                $stmt = $conn->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, 'user')");
+                $stmt = $con->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, 'customer')");
                 $stmt->bind_param("sss", $name, $email, $hashedPassword);
 
-                if ($stmt->execute()) {
-                    $_SESSION['success'] = "Đăng ký thành công! Vui lòng đăng nhập.";
-                    header("Location: login.php");
-                    exit();
-                }
+            if ($stmt->execute()) {
+                $_SESSION['success'] = "Đăng ký thành công! Vui lòng đăng nhập.";
+                header("Location: login.php");
+                exit();
             }
+        }
         } catch (mysqli_sql_exception $e) {
             http_response_code(500);
             exit(json_encode([
