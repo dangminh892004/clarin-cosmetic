@@ -4,7 +4,7 @@ include '../db.php';
 
 // Truy vấn các sản phẩm bán chạy
 $sql = "SELECT * FROM products WHERE is_top_selling = 1";
-$result = $conn->query($sql);
+$result = $con->query($sql);
 ?>
 
 <!DOCTYPE html>
