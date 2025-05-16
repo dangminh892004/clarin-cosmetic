@@ -8,6 +8,6 @@ session_unset();
 session_destroy();
 
 // Chuyển hướng về trang chủ (index.php trong thư mục public)
-header("Location: /clarins_cosmetic/public/index.php");
+header("Location: /duan/clarin-cosmetic/public/index.php");
 exit();
 ?>
