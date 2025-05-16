@@ -1,0 +1,133 @@
+<?php
+
+namespace Src\DAO;
+
+use mysqli_sql_exception;
+use Src\Entity\Brand;
+use Src\Utils\ErrorHandler;
+
+class BrandDAO
+{
+    private $connection;
+    private $prepared_statement = null;
+    private $result_set = null;
+
+    public function __construct($database)
+    {
+        $this->connection = $database;
+    }
+
+    public function getAll()
+    {
+        $brands = [];
+        $sql = <<<SQL
+        SELECT * FROM brands b
+        ORDER BY b.id;
+        SQL;
+
+        try {
+            $this->prepared_statement = mysqli_prepare($this->connection, $sql);
+            $this->prepared_statement->execute();
+
+            $this->result_set = $this->prepared_statement->get_result();
+
+            $num = $this->result_set->num_rows;
+
+            if ($num > 0) {
+                while ($result = mysqli_fetch_array($this->result_set, MYSQLI_ASSOC)) {
+                    $brand = [
+                        'id' => $result['id'],
+                        'name' => $result['name'],
+                        'status' => $result['status'],
+                    ];
+                    array_push($brands, $brand);
+                }
+                return setUnescapedAndPrettyJsonFlags($brands);
+            } else {
+                http_response_code(404);
+                return setUnescapedAndPrettyJsonFlags([
+                    "code" => 404,
+                    "message" => "No brand found."
+                ]);
+            }
+        } catch (mysqli_sql_exception $e) {
+            http_response_code(500);
+            ErrorHandler::handle_exception($e);
+            exit();
+        }
+    }
+
+    public function getAllActive()
+    {
+        $brands = [];
+        $sql = <<<SQL
+        SELECT * FROM brands b
+        WHERE b.status = 1
+        ORDER BY b.id
+        SQL;
+
+        try {
+            $this->prepared_statement = mysqli_prepare($this->connection, $sql);
+            $this->prepared_statement->execute();
+
+            $this->result_set = $this->prepared_statement->get_result();
+
+            $num = $this->result_set->num_rows;
+
+            if ($num > 0) {
+                while ($result = mysqli_fetch_array($this->result_set, MYSQLI_ASSOC)) {
+                    $brand = [
+                        'id' => $result['id'],
+                        'name' => $result['name'],
+                        'status' => $result['status'],
+                    ];
+                    array_push($brands, $brand);
+                }
+                return setUnescapedAndPrettyJsonFlags($brands);
+            } else {
+                http_response_code(404);
+                return setUnescapedAndPrettyJsonFlags([
+                    "code" => 404,
+                    "message" => "No brand found."
+                ]);
+            }
+        } catch (mysqli_sql_exception $e) {
+            http_response_code(500);
+            ErrorHandler::handle_exception($e);
+            exit();
+        }
+    }
+
+    public function getOne(string $crit, string|int $val)
+    {
+        $sql = <<<SQL
+        SELECT * FROM brands b
+        WHERE b.{$crit} = ?
+        SQL;
+
+        try {
+            $this->prepared_statement = mysqli_prepare($this->connection, $sql);
+            $this->prepared_statement->bind_param("i", $val);
+            $this->prepared_statement->execute();
+
+            $this->result_set = $this->prepared_statement->get_result();
+
+            $num = $this->result_set->num_rows;
+
+            if ($num > 0) {
+                while ($result = mysqli_fetch_array($this->result_set, MYSQLI_ASSOC)) {
+                    $brand = new Brand(
+                        $result['id'],
+                        $result['name'],
+                        $result['status'],
+                    );
+                }
+                return setUnescapedAndPrettyJsonFlags($brand->jsonSerialize());
+            }
+        } catch (mysqli_sql_exception $e) {
+            http_response_code(500);
+            ErrorHandler::handle_exception($e);
+            exit();
+        }
+    }
+}

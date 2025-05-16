@@ -1,0 +1,147 @@
+[
+    {
+        "method": "GET",
+        "path": "\/users",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/users\/{id}",
+        "handler": {}
+    },
+    {
+        "method": "POST",
+        "path": "\/users",
+        "handler": {}
+    },
+    {
+        "method": "POST",
+        "path": "\/users\/password-confirmation",
+        "handler": {}
+    },
+    {
+        "method": "PATCH",
+        "path": "\/users\/{id}",
+        "handler": {}
+    },
+    {
+        "method": "DELETE",
+        "path": "\/users\/{id}",
+        "handler": {}
+    },
+    {
+        "method": "POST",
+        "path": "\/users\/login",
+        "handler": {}
+    },
+    {
+        "method": "POST",
+        "path": "\/users\/register",
+        "handler": {}
+    },
+    {
+        "method": "POST",
+        "path": "\/users\/forgot-password",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/products",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/products\/active",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/products\/top-selling",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/products\/{id}",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/products\/category\/{categoryId}",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/products\/brand\/{brandId}",
+        "handler": {}
+    },
+    {
+        "method": "POST",
+        "path": "\/products",
+        "handler": {}
+    },
+    {
+        "method": "PATCH",
+        "path": "\/products\/{id}",
+        "handler": {}
+    },
+    {
+        "method": "DELETE",
+        "path": "\/products\/{id}",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/categories",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/categories\/active",
+        "handler": {}
+    },
+    {
+        "method": "DELETE",
+        "path": "\/categories\/{id}",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/brands",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/brands\/active",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/orders",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/reviews",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/reviews\/rating",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/reviews\/rating\/{pid}",
+        "handler": {}
+    },
+    {
+        "method": "GET",
+        "path": "\/contact-us",
+        "handler": {}
+    },
+    {
+        "method": "POST",
+        "path": "\/contact-us",
+        "handler": {}
+    }
+]

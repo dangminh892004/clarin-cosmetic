@@ -1,0 +1,10 @@
+RewriteEngine On
+
+# Nếu KHÔNG phải là file thật trên ổ cứng...
+RewriteCond %{REQUEST_FILENAME} !-f
+
+# ... và cũng KHÔNG phải là folder thật...
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# ... thì chuyển hướng tất cả các yêu cầu đến index.php
+RewriteRule . index.php [QSA,L]
