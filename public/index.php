@@ -247,6 +247,9 @@ if (isset($_SESSION['cart'])) {
                 <input type="text" name="username" placeholder="Tên đăng nhập" required>
                 <input type="password" name="password" placeholder="Mật khẩu" required>
                 <button type="submit" name="login_submit">Đăng nhập</button>
+                <p style="margin-top: 10px;">
+                    <a href="forgot_password.php">Quên mật khẩu?</a>
+                </p>
             </form>
         </div>
     </div>
