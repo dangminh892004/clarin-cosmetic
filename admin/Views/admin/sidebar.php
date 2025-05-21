@@ -1,0 +1,19 @@
+<div class="admin__sidebar" style="width: 16rem">
+    <div class="admin-sidebar__container">
+        <div class="admin-sidebar__header">
+            <a href="/admin/dashboard" class="text-white">
+                <h4 class="font-bold">Admin Panel</h4>
+            </a>
+
+            <div class="admin-sidebar__header-icon">
+                <i class="fas fa-chevron-left"></i>
+            </div>
+        </div>
+
+        <div class="admin-sidebar__body">
+            <div class="admin-sidebar__section-container">
+
+            </div>
+        </div>
+    </div>
+</div>
