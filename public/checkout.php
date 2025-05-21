@@ -1,50 +1,53 @@
 <?php
 session_start();
-require '../db.php'; // File này chứa kết nối MySQL (ví dụ: $conn = new mysqli(...))
+require '../db.php';
 
-// Kiểm tra nếu giỏ hàng trống
 if (empty($_SESSION['cart'])) {
     echo "<script>alert('Giỏ hàng của bạn đang trống!'); window.location.href='index.php';</script>";
     exit();
 }
-
-// Giả sử user đã đăng nhập và lưu user_id trong session
 if (!isset($_SESSION['user_id'])) {
     echo "<script>alert('Bạn cần đăng nhập để thanh toán!'); window.location.href='login.php';</script>";
     exit();
 }
 
-// Tính tổng tiền đơn hàng
-$total_amount = 0;
+$total = 0;
 foreach ($_SESSION['cart'] as $item) {
-    $total_amount += $item['price'] * $item['quantity'];
+    $total += $item['price'] * $item['quantity'];
 }
-
-// Lấy dữ liệu đơn hàng
 $user_id = $_SESSION['user_id'];
-$order_date = date('Y-m-d H:i:s');
-$status = 'Pending'; // Hoặc 'Đang xử lý'
+$status = 'pending';
 
-// Insert đơn hàng vào bảng orders
-$sql = "INSERT INTO orders (user_id, order_date, total_amount, status) 
-        VALUES (?, ?, ?, ?)";
-$stmt = $con->prepare($sql);
-$stmt->bind_param("isds", $user_id, $order_date, $total_amount, $status);
-
+// 1. Tạo đơn hàng mới
+$stmt = $con->prepare("INSERT INTO orders (user_id, total, status) VALUES (?, ?, ?)");
+$stmt->bind_param("ids", $user_id, $total, $status);
 if ($stmt->execute()) {
-    // Lấy id của đơn hàng vừa tạo
     $order_id = $stmt->insert_id;
 
-    // Sau này nếu bạn có bảng order_items thì thêm sản phẩm ở đây nhé
+    // 2. Thêm từng sản phẩm vào order_products
+    foreach ($_SESSION['cart'] as $item) {
+        $product_id = $item['id'];
+        $quantity = $item['quantity'];
+        $price = $item['price'];
+        $stmt2 = $con->prepare("INSERT INTO order_products (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)");
+        $stmt2->bind_param("iiid", $order_id, $product_id, $quantity, $price);
+        $stmt2->execute();
+        $stmt2->close();
+    }
 
-    // Xóa giỏ hàng sau khi đặt hàng thành công
+    // 3. Tạo bản ghi thanh toán (payment) cho đơn hàng này
+    $payment_method = "cod"; // hoặc lấy từ form người dùng
+    $payment_status = "pending";
+    $stmt3 = $con->prepare("INSERT INTO payments (order_id, payment_method, payment_status) VALUES (?, ?, ?)");
+    $stmt3->bind_param("iss", $order_id, $payment_method, $payment_status);
+    $stmt3->execute();
+    $stmt3->close();
+
     unset($_SESSION['cart']);
-
-    echo "<script>alert('Đặt hàng thành công! Mã đơn hàng của bạn là #$order_id'); window.location.href='index.php';</script>";
+    echo "<script>alert('Đặt hàng thành công!'); window.location.href='index.php';</script>";
 } else {
-    echo "<script>alert('Đặt hàng thất bại, vui lòng thử lại!'); window.location.href='index.php';</script>";
+    echo "<script>alert('Đặt hàng thất bại!'); window.location.href='index.php';</script>";
 }
-
 $stmt->close();
-$conn->close();
+$con->close();
 ?>

@@ -19,8 +19,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if ($row > 0) {
                 $_SESSION['error'] = "Email đã tồn tại!";
             } else {
-                $stmt = $con->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, 'customer')");
-                $stmt->bind_param("sss", $name, $email, $hashedPassword);
+                $stmt = $con->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)");
+                $role = 1; // 1 = customer
+                $stmt->bind_param("sssi", $name, $email, $hashedPassword, $role);
 
             if ($stmt->execute()) {
                 $_SESSION['success'] = "Đăng ký thành công! Vui lòng đăng nhập.";
