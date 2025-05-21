@@ -15,18 +15,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     
     if ($user && password_verify($password, $user['password'])) {
-        session_regenerate_id(true);
-        $_SESSION['user_id'] = $user['user_id'];
-        $_SESSION['role'] = $user['role'];
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['role'] = $user['role'];
 
-        if ($_SESSION['role'] === 'admin') {
-            header("Location: admin/admin_dashboard.php");
-        } else {
-            header("Location: public/index.php");
-        }
-        exit();
+    if ($_SESSION['role'] == 0) { // 0 = admin
+        header("Location: admin/admin_dashboard.php");
     } else {
-        $_SESSION['error'] = "Email hoặc mật khẩu không đúng.";
+        header("Location: public/index.php");
+    }
+    exit();
+    } else {
+        $_SESSION['error'] = "Email hoặc mật khẩu không đúng!";
         header("Location: login.php");
         exit();
     }
