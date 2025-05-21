@@ -2,48 +2,50 @@
 session_start();
 
 if (isset($_POST['login_submit'])) {
-    $username = $_POST['username'] ?? '';
+    $email = $_POST['email'] ?? '';
     $password = $_POST['password'] ?? '';
 
     // Kết nối DB 
-    $conn = new mysqli("localhost", "root", "", "quanlysanpham");
+    $conn = new mysqli("localhost", "root", "", "clarins_cosmetics");
     $conn->set_charset("utf8");
 
     if ($conn->connect_error) {
         die("Kết nối thất bại: " . $conn->connect_error);
     }
 
-    // Chuẩn bị và thực thi truy vấn
-    $stmt = $conn->prepare("SELECT user_id, password FROM users WHERE email = ?");
-    $stmt->bind_param("s", $username);
-    $stmt->execute();
-    $stmt->store_result();
+    // Truy vấn theo email
+    $stmt = $conn->prepare("SELECT id, password FROM users WHERE email = ?");
+    if ($stmt) {
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $stmt->store_result();
 
-    // Kiểm tra kết quả
-    if ($stmt->num_rows > 0) {
-        $stmt->bind_result($user_id, $hashed_password);
-        $stmt->fetch();
+        if ($stmt->num_rows > 0) {
+            $stmt->bind_result($id, $hashed_password);
+            $stmt->fetch();
 
-        // Kiểm tra mật khẩu (so sánh hash)
-        if (password_verify($password, $hashed_password)) {
-            $_SESSION['user_id'] = $user_id;
-            header("Location: index.php");
-            exit;
+            if (password_verify($password, $hashed_password)) {
+                $_SESSION['id'] = $id;
+                header("Location: index.php");
+                exit;
+            } else {
+                echo "<script>alert('Mật khẩu không đúng');</script>";
+            }
         } else {
-            echo "<script>alert('Mật khẩu không đúng');</script>";
+            echo "<script>alert('Email không tồn tại');</script>";
         }
+
+        $stmt->close();
     } else {
-        echo "<script>alert('Tên đăng nhập không tồn tại');</script>";
+        echo "<script>alert('Lỗi truy vấn SQL');</script>";
     }
 
-    $stmt->close();
     $conn->close();
 }
 
 
-
 // Kiểm tra đăng nhập
-$is_logged_in = isset($_SESSION['user_id']);
+$is_logged_in = isset($_SESSION['id']);
 
 // Tính tổng sản phẩm
 $total_quantity = 0;
@@ -244,7 +246,7 @@ if (isset($_SESSION['cart'])) {
             <span class="close" onclick="closeLoginPopup()">&times;</span>
             <h2>Đăng nhập</h2>
             <form method="POST" action="">
-                <input type="text" name="username" placeholder="Tên đăng nhập" required>
+              <input type="email" name="email" placeholder="Email" required>
                 <input type="password" name="password" placeholder="Mật khẩu" required>
                 <button type="submit" name="login_submit">Đăng nhập</button>
                 <p style="margin-top: 10px;">

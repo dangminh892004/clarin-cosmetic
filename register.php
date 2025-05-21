@@ -5,6 +5,9 @@ include 'db.php';
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $name = trim($_POST['name']);
     $email = trim($_POST['email']);
+    $phone = trim($_POST['phone']);
+    $dob = $_POST['dob'];
+    $gender = (int)$_POST['gender'];
     $password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
 
@@ -13,31 +16,46 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     } else {
         try {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+            $now = date('Y-m-d H:i:s');
+            $role = 0;
+            $status = 1;
 
             $sql = mysqli_query($con, "SELECT * FROM users WHERE email = '$email'");
-            $row = mysqli_num_rows($sql);
-            if ($row > 0) {
+            if (mysqli_num_rows($sql) > 0) {
                 $_SESSION['error'] = "Email đã tồn tại!";
             } else {
-                $stmt = $con->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, 'customer')");
-                $stmt->bind_param("sss", $name, $email, $hashedPassword);
+                $stmt = $con->prepare("INSERT INTO users 
+                    (name, dob, gender, phone, email, password, role, status, create_at, update_at, logged_in)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
-            if ($stmt->execute()) {
-                $_SESSION['success'] = "Đăng ký thành công! Vui lòng đăng nhập.";
-                header("Location: login.php");
-                exit();
+          
+                if (!$stmt) {
+                    die("Prepare failed: (" . $con->errno . ") " . $con->error);
+                }
+
+                $stmt->bind_param("ssisssiiiss", 
+                    $name, $dob, $gender, $phone, $email, $hashedPassword, 
+                    $role, $status, $now, $now, $now
+                );
+
+                if ($stmt->execute()) {
+                    $_SESSION['success'] = "Đăng ký thành công! ";
+                    header("Location: ../duan/public/index.php");
+                    exit();
+                } else {
+                    $_SESSION['error'] = "Lỗi khi đăng ký: " . $stmt->error;
+                }
             }
-        }
-        } catch (mysqli_sql_exception $e) {
+        } catch (Exception $e) {
             http_response_code(500);
-            exit(json_encode([
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ]));
+            echo "Lỗi: " . $e->getMessage();
         }
     }
 }
 ?>
+
+
+
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -66,6 +84,23 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <div class="form-group">
                 <label for="name">Tên:</label>
                 <input type="text" id="name" name="name" required placeholder="Nhập tên của bạn">
+            </div>
+            <div class="form-group">
+            <label for="dob">Ngày sinh:</label>
+            <input type="date" id="dob" name="dob" required>
+            </div>
+
+            <div class="form-group">
+            <label for="gender">Giới tính:</label>
+            <select name="gender" id="gender" required>
+            <option value="0">Nam</option>
+            <option value="1">Nữ</option>
+            </select>
+            </div>
+
+            <div class="form-group">
+            <label for="phone">Số điện thoại:</label>
+            <input type="text" id="phone" name="phone" required>
             </div>
 
             <div class="form-group">
