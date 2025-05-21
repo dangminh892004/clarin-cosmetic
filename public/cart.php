@@ -1,15 +1,25 @@
 <?php
 session_start();
+require '../db.php';
 
 // Thêm sản phẩm vào giỏ hàng
 if (isset($_POST['add_to_cart'])) {
-    $product = [
-        'id' => $_POST['id'],
-        'name' => $_POST['name'],
-        'price' => $_POST['price'],
-        'image' => $_POST['image'],
-        'quantity' => 1
-    ];
+    $id = intval($_POST['id']);
+    $result = mysqli_query($con, "SELECT * FROM products WHERE id = $id");
+    if ($row = mysqli_fetch_assoc($result)) {
+        $product = [
+            'id' => $row['id'],
+            'name' => $row['name'],
+            'price' => $row['price'],
+            'image' => $row['image_url'],
+            'quantity' => 1
+        ];
+        // ...thêm vào session như cũ...
+    } else {
+        // Sản phẩm không tồn tại
+        echo "<script>alert('Sản phẩm không tồn tại!'); window.location.href='index.php';</script>";
+        exit();
+    }
 
     if (!isset($_SESSION['cart'])) {
         $_SESSION['cart'] = [];

@@ -206,39 +206,72 @@ if (isset($_SESSION['cart'])) {
 
     <!-- CSS Popup -->
     <style>
-        .popup {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.6);
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+    .popup {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        background: rgba(0, 0, 0, 0.65);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        backdrop-filter: blur(5px); /* tạo hiệu ứng mờ nền */
+        animation: fadeInPopup 0.3s ease forwards;
+    }
 
-        .popup-content {
-            background: #fff;
-            padding: 20px;
-            width: 90%;
-            max-width: 600px;
-            max-height: 80%;
-            overflow-y: auto;
-            position: relative;
-            border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-        }
+    @keyframes fadeInPopup {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
 
-        .close {
-            position: absolute;
-            top: 10px;
-            right: 20px;
-            font-size: 28px;
-            cursor: pointer;
-        }
-    </style>
+    .popup-content {
+        background: #fff;
+        border-radius: 12px;
+        padding: 30px 25px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        position: relative;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+        transition: transform 0.3s ease;
+        transform: translateY(0);
+    }
+
+    .popup-content::-webkit-scrollbar {
+        width: 8px;
+    }
+    .popup-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    .popup-content::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+    .popup-content::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    .close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        color: #666;
+        cursor: pointer;
+        transition: color 0.2s ease;
+        user-select: none;
+    }
+
+    .close:hover {
+        color: #e74c3c;
+    }
+</style>
+
 
     <!-- Popup Đăng nhập -->
     <div id="loginPopup" class="popup" style="display:none;">
