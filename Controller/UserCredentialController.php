@@ -97,7 +97,36 @@ class UserCredentialController
         $phone = $data['phone'];
         $gender = $data['gender'] ?? 0;
         $password = $data['password'];
-        $password_confirm = $data['password_confirm'];
+
+        $user = [
+            "name" => $name,
+            "dob" => $dob,
+            "email" => $email,
+            "phone" => $phone,
+            "gender" => $gender,
+            "password" => $password,
+        ];
+
+        $userExists = json_decode($this->dao->getOne("email", $email), true);
+
+        // If user already exists, return an error
+        if ($userExists && (!isset($userExists["code"]) || !$userExists["code"] == 404)) {
+            http_response_code(409);
+            exit(setUnescapedAndPrettyJsonFlags([
+                "code" => 409,
+                "message" => "User with this email already exists."
+            ]));
+        }
+
+        // Create the user
+        $id = $this->dao->create($user);
+        if (!$id) {
+            http_response_code(500);
+            exit(setUnescapedAndPrettyJsonFlags([
+                "code" => 500,
+                "message" => "Failed to register user. Please try again later."
+            ]));
+        }
 
         http_response_code(200);
         echo setUnescapedAndPrettyJsonFlags([

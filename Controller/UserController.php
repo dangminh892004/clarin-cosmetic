@@ -25,7 +25,37 @@ class UserController
             return;
         }
         $user = json_decode($this->dao->getOne("id", $id), true);
-        echo setUnescapedAndPrettyJsonFlags($user);
+        return setUnescapedAndPrettyJsonFlags($user);
+    }
+
+    public function filterAndSortData(array $data, string $searchTerm, string $sortBy, string $sortOrder): array
+    {
+        // Filter data based on search term
+        if (!empty($searchTerm)) {
+            $data = array_filter(
+                $data,
+                fn($item) =>
+                stripos($item['id'], $searchTerm) !== false ||
+                    stripos($item['name'], $searchTerm) !== false ||
+                    stripos($item['gender'], $searchTerm) !== false ||
+                    stripos($item['dob'], $searchTerm) !== false ||
+                    stripos($item['email'], $searchTerm) !== false ||
+                    stripos($item['phone'], $searchTerm) !== false ||
+                    stripos($item['role'] === 0 ? "Admin" : "User", $searchTerm) !== false ||
+                    stripos($item['status'] === 0 ? "Inactive" : ($item['status'] === 2 ? "Pending" : "Active"), $searchTerm) !== false
+            );
+        }
+
+        // Sort data based on sortBy and sortOrder
+        usort($data, function ($a, $b) use ($sortBy, $sortOrder) {
+            if ($sortOrder === 'asc') {
+                return $a[$sortBy] <=> $b[$sortBy];
+            } else {
+                return $b[$sortBy] <=> $a[$sortBy];
+            }
+        });
+
+        return array_values($data);
     }
 
     public function oldPasswordConfirmation()

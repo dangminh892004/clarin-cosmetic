@@ -289,6 +289,33 @@ class UserDAO
         }
     }
 
+    public function changePassword(string $email, string $password)
+    {
+        $sql = <<<SQL
+            UPDATE `users` 
+            SET `password` = ?, `update_at` = NOW() 
+            WHERE `email` = ?
+        SQL;
+
+        try {
+            $options = [
+                // Increase the bcrypt cost from 12 to 13.
+                'cost' => 13,
+            ];
+            $hashedPassword = password_hash($password, PASSWORD_BCRYPT, $options);
+
+            $this->prepared_statement = mysqli_prepare($this->connection, $sql);
+            $this->prepared_statement->bind_param("ss", $hashedPassword, $email);
+            $this->prepared_statement->execute();
+
+            return $this->prepared_statement->affected_rows;
+        } catch (mysqli_sql_exception $e) {
+            http_response_code(500);
+            ErrorHandler::handle_exception($e);
+            exit();
+        }
+    }
+
     public function getAllOrders(int $userId)
     {
         $orders = [];

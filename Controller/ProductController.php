@@ -26,19 +26,7 @@ class ProductController
 
     public function getById($id)
     {
-        // $user = JwtVerify::verify();
-
-        // if ($user) {
-        //     $user = json_decode($user, true);
-        //     if ($user['role'] !== 0) {
-        //         http_response_code(403);
-        //         exit(setUnescapedAndPrettyJsonFlags([
-        //             "code" => 403,
-        //             "message" => "Forbidden. Only admin can access this resource."
-        //         ]));
-        //     }
-        // }
-        echo $this->dao->getOne($id);
+        echo $this->dao->getOne("id", $id);
     }
 
     public function getByCategory(int $categoryId)
@@ -72,7 +60,7 @@ class ProductController
 
     public function getByBrand(int $brandId)
     {
-       if (!isset($brandId)) {
+        if (!isset($brandId)) {
             http_response_code(400);
             exit(setUnescapedAndPrettyJsonFlags([
                 "code" => 400,
@@ -120,7 +108,7 @@ class ProductController
 
         http_response_code(201);
         echo setUnescapedAndPrettyJsonFlags([
-            "message" => "Message created successfully.",
+            "message" => "Product created successfully.",
             "id" => $id
         ]);
     }
@@ -150,14 +138,14 @@ class ProductController
         }
 
         $product = json_decode($this->dao->getOne($pid), true);
-        
+
         $rows = $this->dao->patch($product, $data);
 
         if ($rows == 0) {
             http_response_code(304);
             echo setUnescapedAndPrettyJsonFlags([
                 "code" => 304,
-                "message" => "No changes made to category with id $pid."
+                "message" => "No changes made to product with id $pid."
             ]);
             return;
         }
@@ -196,7 +184,39 @@ class ProductController
         ]);
     }
 
-    private function get_validation_errors(array $data): array
+    public function filterAndSortData(array $data, string $searchTerm, string $sortBy, string $sortOrder): array
+    {
+        // Filter data based on search term
+        if (!empty($searchTerm)) {
+            $data = array_filter(
+                $data,
+                fn($item) =>    
+                stripos($item['id'], $searchTerm) !== false ||
+                    stripos($item['name'], $searchTerm) !== false ||
+                    stripos($item['category'], $searchTerm) !== false ||
+                    stripos($item['brand'], $searchTerm) !== false ||
+                    stripos($item['price'], $searchTerm) !== false ||
+                    stripos($item['stock_quantity'], $searchTerm) !== false ||
+                    stripos($item['sold'], $searchTerm) !== false ||
+                    stripos($item['create_at'], $searchTerm) !== false ||
+                    stripos($item['update_at'], $searchTerm) !== false ||
+                    stripos($item['status'] === 0 ? "Inactive" : "Active", $searchTerm) !== false
+            );
+        }
+
+        // Sort data based on sortBy and sortOrder
+        usort($data, function ($a, $b) use ($sortBy, $sortOrder) {
+            if ($sortOrder === 'asc') {
+                return $a[$sortBy] <=> $b[$sortBy];
+            } else {
+                return $b[$sortBy] <=> $a[$sortBy];
+            }
+        });
+
+        return array_values($data);
+    }
+
+    public function get_validation_errors(array $data): array
     {
         $errors = [];
 

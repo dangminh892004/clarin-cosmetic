@@ -30,6 +30,8 @@ class ProductDAO
         SELECT 
             p.id, 
             p.name,
+            c.id AS category_id,
+            b.id AS brand_id,
             c.name AS category_name, 
             b.name AS brand_name, 
             p.price, 
@@ -59,6 +61,8 @@ class ProductDAO
                     $products[] = [
                         'id' => $result['id'],
                         'name' => $result['name'],
+                        'category_id' => $result['category_id'],
+                        'brand_id' => $result['brand_id'],
                         'category' => $result['category_name'],
                         'brand' => $result['brand_name'],
                         'price' => $result['price'],

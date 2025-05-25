@@ -245,4 +245,139 @@ class OrderDAO
             exit();
         }
     }
+
+    private function create(array $order)
+    {
+        $sql = <<<SQL
+            INSERT INTO orders (user_id, total, `status`, shipping_address, create_at)
+            VALUES (?, ?, ?, ?, NOW())
+        SQL;
+
+        $userId = $order['userId'] ?? 0;
+        $total = $order['total'] ?? 0.0;
+
+        $allowed_statuses = ["pending", "paid", "shipped", "completed", "cancelled"];
+        $status = in_array($order['status'], $allowed_statuses) ? $order['status'] : "pending";
+
+        // Assuming shippingAddress is optional, default to an empty string if not provided
+        $shippingAddress = $order['shippingAddress'] ?? "";
+
+        try {
+            $this->prepared_statement = mysqli_prepare($this->connection, $sql);
+            $this->prepared_statement->bind_param("idss", $userId, $total, $status, $shippingAddress);
+            $this->prepared_statement->execute();
+
+            return mysqli_insert_id($this->connection);
+        } catch (mysqli_sql_exception $e) {
+            http_response_code(500);
+            ErrorHandler::handle_exception($e);
+            exit();
+        }
+    }
+
+    private function createOrderProducts(array $orderProducts, int $orderId): int
+    {
+        $sql = <<<SQL
+            INSERT INTO order_products (order_id, product_id, price, quantity)
+            VALUES (?, ?, ?, ?)
+        SQL;
+
+        try {
+            $this->prepared_statement = mysqli_prepare($this->connection, $sql);
+
+            foreach ($orderProducts as $product) {
+                $productId = $product['productId'] ?? 0;
+                $price = $product['price'] ?? 0.0;
+                $quantity = $product['quantity'] ?? 1;
+
+                $this->prepared_statement->bind_param(
+                    "iidi",
+                    $orderId,
+                    $productId,
+                    $price,
+                    $quantity
+                );
+                $this->prepared_statement->execute();
+            }
+
+            return mysqli_insert_id($this->connection);
+        } catch (mysqli_sql_exception $e) {
+            http_response_code(500);
+            ErrorHandler::handle_exception($e);
+            exit();
+        }
+    }
+
+    private function createPayment(array $orderData, int $orderId): int
+    {
+        $sql = <<<SQL
+            INSERT INTO payments (order_id, payment_method, payment_status, paid_at)
+            VALUES (?, ?, ?, NOW())
+        SQL;
+
+        try {
+            $this->prepared_statement = mysqli_prepare($this->connection, $sql);
+            $this->prepared_statement->bind_param(
+                "iss",
+                $orderId,
+                $orderData['paymentMethod'],
+                $orderData['paymentStatus']
+            );
+            $this->prepared_statement->execute();
+
+            return mysqli_insert_id($this->connection);
+        } catch (mysqli_sql_exception $e) {
+            http_response_code(500);
+            ErrorHandler::handle_exception($e);
+            exit();
+        }
+    }
+
+    public function createOrderWithPayment(array $orderData): int
+    {
+        $this->connection->autocommit(false); // Tắt autocommit để quản lý transaction thủ công
+        $this->connection->begin_transaction(); // Bắt đầu transaction
+
+        try {
+            // 1. Tạo đơn hàng
+            $orderId = $this->create($orderData);
+
+            // 2. Thêm sản phẩm
+            $products = $orderData['products'] ?? [];
+            $this->createOrderProducts($products, $orderId);
+
+            // 3. Thêm thông tin thanh toán
+            $this->createPayment($orderData, $orderId);
+
+            $this->connection->commit(); // Thành công hết, commit
+            return $orderId;
+        } catch (mysqli_sql_exception $e) {
+            $this->connection->rollback(); // Lỗi thì rollback
+            http_response_code(500);
+            ErrorHandler::handle_exception($e);
+            exit();
+        } finally {
+            $this->connection->autocommit(true); // Bật lại autocommit
+        }
+    }
+
+    public function delete($id)
+    {
+        $sql = <<<SQL
+            DELETE FROM orders
+            WHERE id = ?
+        SQL;
+
+        try {
+            $this->prepared_statement = mysqli_prepare($this->connection, $sql);
+            $this->prepared_statement->bind_param("i", $id);
+            $this->prepared_statement->execute();
+
+            return mysqli_affected_rows($this->connection);
+        } catch (mysqli_sql_exception $e) {
+            http_response_code(500);
+            ErrorHandler::handle_exception($e);
+            exit();
+        }
+    }
 }

@@ -18,8 +18,9 @@ class OrderController
         echo $this->dao->getById($id);
     }
 
-    public function getOrderPaymentMethods($id) {
-        echo $this->dao->getOrderPaymentMethods($id);
+    public function getOrderPaymentMethods($id)
+    {
+        return $this->dao->getOrderPaymentMethods($id);
     }
 
     public function getOrderProducts($id)
@@ -27,7 +28,33 @@ class OrderController
         echo $this->dao->getOrderProducts($id);
     }
 
-    private function get_validation_errors(array $data, string $criteria): array
+    public function filterAndSortData(array $data, string $searchTerm, string $sortBy, string $sortOrder): array
+    {
+        // Filter data based on search term
+        if (!empty($searchTerm)) {
+            $data = array_filter(
+                $data,
+                fn($item) =>
+                stripos($item['id'], $searchTerm) !== false ||
+                    stripos($item['userName'], $searchTerm) !== false ||
+                    stripos($item['total'], $searchTerm) !== false ||
+                    stripos($item['status'], $searchTerm) !== false
+            );
+        }
+
+        // Sort data based on sortBy and sortOrder
+        usort($data, function ($a, $b) use ($sortBy, $sortOrder) {
+            if ($sortOrder === 'asc') {
+                return $a[$sortBy] <=> $b[$sortBy];
+            } else {
+                return $b[$sortBy] <=> $a[$sortBy];
+            }
+        });
+
+        return array_values($data);
+    }
+
+    public function get_validation_errors(array $data, string $criteria): array
     {
         $errors = [];
 
