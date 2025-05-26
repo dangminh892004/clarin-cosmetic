@@ -47,7 +47,7 @@ if (!empty($errors)) {
     ]));
 }
 
-$user = json_decode($controller->getById($pid), true);
+$user = json_decode($controller->getById($id), true);
 
 $rows = $dao->patch($user, $data);
 
@@ -55,7 +55,7 @@ if ($rows == 0) {
     http_response_code(304);
     echo setUnescapedAndPrettyJsonFlags([
         "code" => 304,
-        "message" => "No changes made to user with id $pid."
+        "message" => "No changes made to user with id $id."
     ]);
     return;
 }

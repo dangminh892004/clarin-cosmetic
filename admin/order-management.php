@@ -163,8 +163,8 @@ function setBadge($status)
 
                                 $id = htmlspecialchars($order['id']);
                                 echo "<td>
-                                        <button class='btn btn-outline-primary' data-id='{$id}' data-bs-toggle='modal' data-bs-target='#' 
-                                            onclick=''>
+                                        <button class='btn btn-outline-primary' data-id='{$id}' data-bs-toggle='modal' data-bs-target='#order-details-modal' 
+                                            onclick='getById({$id})'>
                                             <i class='fas fa-circle-info'></i>
                                         </button>
                                         <button class='btn btn-outline-danger' onclick='deleteOrder($id)'>
@@ -191,6 +191,98 @@ function setBadge($status)
             </main>
         </div>
     </div>
+
+    <div class="modal fade" id="order-details-modal" tabindex="-1" aria-labelledby="orderDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="orderDetailsModalLabel">Order #<span id="order-id"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="order-details__content">
+                        <div class="order-details__info mb-3">
+                            <h5>Order Information</h5>
+                            <div class="mb-4">
+                                <div class="row mb-2">
+                                    <div class="col-md-4 font-weight-bold">User Name:</div>
+                                    <div class="col-md-8">
+                                        <span id="order-details__name"></span>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 font-weight-bold">Ordered Date:</div>
+                                    <div class="col-md-8">
+                                        <span id="order-details__ordered-date"></span>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 font-weight-bold">Total:</div>
+                                    <div class="col-md-8">
+                                        <span id="order-details__total"></span>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 font-weight-bold">Status:</div>
+                                    <div class="col-md-8">
+                                        <span id="order-details__status"></span>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 font-weight-bold">Payment Method:</div>
+                                    <div class="col-md-8">
+                                        <span id="order-details__payment-method"></span>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 font-weight-bold">Shipping Address:</div>
+                                    <div class="col-md-8">
+                                        <span id="order-details__shipping-address"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="order-details__items mb-3">
+                            <h5>Order Items</h5>
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Product ID</th>
+                                        <th>Product Name</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="order-items">
+                                    <!-- Order items will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="order-details__payments">
+                            <h5>Payment History</h5>
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                        <th>Paid At</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="order-payments">
+                                    <!-- Payment history will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 
 <script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
@@ -214,6 +306,57 @@ function setBadge($status)
 
         // Redirect to the search URL
         window.location.href = url;
+    }
+
+    function getById(id) {
+        $.ajax({
+            type: 'GET',
+            url: `./api/orders/get-by-id.php?id=${id}`,
+            dataType: "json"
+        }).done((response, textStatus, jqXHR) => {
+            if (jqXHR.status === 200) {
+                const order = response.order;
+                console.log(order);
+                $('#order-id').text(order.id || 0);
+                $('#order-details__name').text(order.userName || "N/A");
+                $('#order-details__ordered-date').text(order.orderedDate || "N/A");
+                $('#order-details__total').text(order.total || "N/A");
+                $('#order-details__status').html(order.status || "N/A");
+
+                const successPayment = (order.payment || []).find(p => p.paymentStatus === "Success");
+                $('#order-details__payment-method').text(successPayment ? successPayment.paymentMethod : "N/A");
+                $('#order-details__shipping-address').text(order.shippingAddress || "N/A");
+
+                // Populate order items
+                const itemsBody = $('#order-items').empty();
+                (order.products || []).forEach(item => {
+                    itemsBody.append(`
+                        <tr>
+                            <td>${item.id ?? ""}</td>
+                            <td>${item.name ?? ""}</td>
+                            <td>${item.quantity ?? ""}</td>
+                            <td>${item.price.toFixed(2) ?? ""}</td>
+                        </tr>
+                    `);
+                });
+
+                // Populate payment history
+                const paymentsBody = $('#order-payments').empty();
+                (order.payment || []).forEach(payment => {
+                    paymentsBody.append(`
+                        <tr>
+                            <td>${payment.paymentMethod ?? ""}</td>
+                            <td>${payment.paymentStatus ?? "Failed"}</td>
+                            <td>${payment.paidAt ?? ""}</td>
+                        </tr>
+                    `);
+                });
+            }
+        }).fail((e) => {
+            const error = e.responseJSON || JSON.parse(e.responseText);
+            console.error(error.message);
+            toastr.error(error.message, "Error");
+        });
     }
 
     function deleteOrder(id) {

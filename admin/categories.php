@@ -17,6 +17,17 @@ use Src\DAO\DatabaseConnector;
 $database = new DatabaseConnector();
 $connection = $database->get_connection();
 
+function setBadge($status)
+{
+    switch (strtolower($status)) {
+        case 'active':
+            return '<span class="badge bg-success text-white">Active</span>';
+        case 'inactive':
+            return '<span class="badge bg-secondary text-white">Inactive</span>';
+        default:
+            return '<span class="badge bg-secondary text-white">Unknown</span>';
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -138,7 +149,7 @@ $connection = $database->get_connection();
                                         echo "<td>" . ($i++) . "</td>";
                                         echo "<td>" . htmlspecialchars($brand['id']) . "</td>";
                                         echo "<td>" . htmlspecialchars($brand['name']) . "</td>";
-                                        echo "<td>" . ($brand['status'] == 1 ? "Active" : "Inactive") . "</td>";
+                                        echo "<td>" . setBadge($brand['status'] == 1 ? "Active" : "Inactive") . "</td>";
                                         echo "<td>
                                                 <button class='btn btn-outline-primary' onclick='showModifyModal(\"update\", \"brand\")' data-id='" . htmlspecialchars($brand['id']) . "' data-name='" . htmlspecialchars($brand['name']) . "' data-status='" . htmlspecialchars($brand['status']) . "' data-bs-toggle='modal' data-bs-target='#brand-category-modify__modal'>
                                                     <i class='fas fa-edit'></i>
@@ -226,7 +237,7 @@ $connection = $database->get_connection();
                                         echo "<td>" . ($i++) . "</td>";
                                         echo "<td>" . htmlspecialchars($category['id']) . "</td>";
                                         echo "<td>" . htmlspecialchars($category['name']) . "</td>";
-                                        echo "<td>" . ($category['status'] == 1 ? "Active" : "Inactive") . "</td>";
+                                        echo "<td>" . setBadge($category['status'] == 1 ? "Active" : "Inactive") . "</td>";
                                         echo "<td>
                                                 <button class='btn btn-outline-primary' onclick='showModifyModal(\"update\", \"category\")' data-id='" . htmlspecialchars($category['id']) . "' data-name='" . htmlspecialchars($category['name']) . "' data-status='" . htmlspecialchars($category['status']) . "' data-bs-toggle='modal' data-bs-target='#brand-category-modify__modal'>
                                                     <i class='fas fa-edit'></i>

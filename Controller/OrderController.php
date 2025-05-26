@@ -13,11 +13,6 @@ class OrderController
         echo $this->dao->getAll();
     }
 
-    public function getById($id)
-    {
-        echo $this->dao->getById($id);
-    }
-
     public function getOrderPaymentMethods($id)
     {
         return $this->dao->getOrderPaymentMethods($id);

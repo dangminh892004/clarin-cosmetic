@@ -47,7 +47,7 @@ if (!empty($errors)) {
     ]));
 }
 
-$product = json_decode($controller->getById($pid), true);
+$product = json_decode($controller->getById($id), true);
 
 $rows = $dao->patch($product, $data);
 
@@ -55,7 +55,7 @@ if ($rows == 0) {
     http_response_code(304);
     echo setUnescapedAndPrettyJsonFlags([
         "code" => 304,
-        "message" => "No changes made to product with id $pid."
+        "message" => "No changes made to product with id $id."
     ]);
     return;
 }

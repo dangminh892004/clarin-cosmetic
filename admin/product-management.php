@@ -19,6 +19,21 @@ $database = new DatabaseConnector();
 $connection = $database->get_connection();
 $dao = new ProductDAO($connection);
 $controller = new ProductController($dao);
+
+
+function setBadge($status)
+{
+    switch (strtolower($status)) {
+        case 'active':
+            return '<span class="badge bg-success text-white">Active</span>';
+        case 'inactive':
+            return '<span class="badge bg-secondary text-white">Inactive</span>';
+        default:
+            return '<span class="badge bg-secondary text-white">Unknown</span>';
+    }
+}
+
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -154,7 +169,7 @@ $controller = new ProductController($dao);
                                 echo "<td>" . htmlspecialchars($product['price']) . "</td>";
                                 echo "<td>" . htmlspecialchars($product['stock_quantity']) . "</td>";
                                 echo "<td>" . htmlspecialchars($product['sold']) . "</td>";
-                                echo "<td>" . htmlspecialchars($product['status']) . "</td>";
+                                echo "<td>" . setBadge($product['status'] ? "Active" : "Inactive") . "</td>";
                                 echo "<td>" . htmlspecialchars($product['create_at']) . "</td>";
                                 echo "<td>" . htmlspecialchars($product['update_at']) . "</td>";
 
