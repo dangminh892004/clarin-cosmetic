@@ -1,0 +1,2 @@
+[2025-05-17 19:32:50] Error: Access denied for user ''@'localhost' (using password: NO) (Code: 1045) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\DatabaseConnector.php on line 52
+[2025-05-17 19:34:10] Error: Access denied for user 'root'@'localhost' (using password: NO) (Code: 1045) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\DatabaseConnector.php on line 52

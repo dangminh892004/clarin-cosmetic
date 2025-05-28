@@ -1,0 +1,29 @@
+#brand-management__table thead th:hover,
+#category-management__table thead th:hover {
+    cursor: pointer;
+}
+
+.brand-category-management__filter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.brand-category-management__filter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.brand-category-management__filter-search {
+    width: 600px;
+}
+
+.brand-category-management__filter-limit {
+    width: 300px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
