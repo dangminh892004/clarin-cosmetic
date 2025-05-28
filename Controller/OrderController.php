@@ -8,11 +8,6 @@ class OrderController
 {
     public function __construct(private OrderDAO $dao) {}
 
-    public function getAll()
-    {
-        echo $this->dao->getAll();
-    }
-
     public function getOrderPaymentMethods($id)
     {
         return $this->dao->getOrderPaymentMethods($id);

@@ -1,0 +1,26 @@
+.revenue-statistics__filter {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.revenue-statistics__filter .form-label {
+    font-size: 14px;
+    /* width: 150px; */
+}
+
+.revenue-statistics__stats-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.revenue-statistics__stats-cards h2+.fas {
+    font-size: 1.3rem;
+}
+
+.revenue-statistics__stats-cards .card h2,
+.revenue-statistics__stats-cards .card p {
+    margin: 0;
+}

@@ -137,7 +137,7 @@ class ProductController
             ]));
         }
 
-        $product = json_decode($this->dao->getOne($pid), true);
+        $product = json_decode($this->dao->getOne("id", $pid), true);
 
         $rows = $this->dao->patch($product, $data);
 

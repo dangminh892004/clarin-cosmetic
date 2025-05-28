@@ -219,18 +219,31 @@ class ProductDAO
         }
     }
 
-    public function getOne(int $id)
+    public function getOne(string $crit, string|int $val)
     {
+        // Kiểm tra xem crit có hợp lệ không
+        $valid_criteria = ['id', 'name', 'category_id', 'brand_id'];
+        if (!in_array($crit, $valid_criteria)) {
+            http_response_code(400);
+            return setUnescapedAndPrettyJsonFlags([
+                "code" => 400,
+                "message" => "Invalid criteria: $crit. Valid criteria are: " . implode(", ", $valid_criteria)
+            ]);
+        }
+
         $sql = <<<SQL
         SELECT *
         FROM products p
-        WHERE p.id = ?
+        WHERE p.{crit} = ?
         LIMIT 1
         SQL;
 
+        $sql = str_replace("{crit}", $crit, $sql);
+
+
         try {
             $this->prepared_statement = mysqli_prepare($this->connection, $sql);
-            $this->prepared_statement->bind_param("i", $id);
+            $this->prepared_statement->bind_param("s", $val);
             $this->prepared_statement->execute();
 
             $this->result_set = $this->prepared_statement->get_result();
