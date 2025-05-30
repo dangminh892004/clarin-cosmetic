@@ -1,31 +1,18 @@
 <?php
-// $host = "localhost";
-// $db_name = "quanlysanpham";
-// $username = "root";
-// $password = "";
-
-// $conn = new mysqli($host, $username, $password, $db_name);
-
-// if ($conn->connect_error) {
-//     die("Connection failed: " . $conn->connect_error);
-// }
-
-
-// Kết nối đến cơ sở dữ liệu
+// Thông tin kết nối
 define('DB_SERVER', 'localhost');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_NAME', 'clarins_cosmetics');
-// session_start();
 
-$con = mysqli_connect(DB_SERVER, DB_USER, DB_PASS, DB_NAME);
-mysqli_set_charset($con, "utf8mb4");
+// Kết nối đến cơ sở dữ liệu
+$conn = new mysqli(DB_SERVER, DB_USER, DB_PASS, DB_NAME);
 
-// if ($con->connect_error) {
-//     die("Connection failed: " . $con->connect_error);
-// }
+// Thiết lập bộ ký tự UTF-8
+$conn->set_charset("utf8mb4");
 
-// Check connection
-if (mysqli_connect_errno()) {
-    exit("Failed to connect to MySQL: " . mysqli_connect_error());
+// Kiểm tra kết nối
+if ($conn->connect_error) {
+    die("Kết nối thất bại: " . $conn->connect_error);
 }
+?>
