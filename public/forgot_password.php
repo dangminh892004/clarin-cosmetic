@@ -1,22 +1,33 @@
 <?php
 session_start();
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $username = $_POST['username'] ?? '';
+    // Lấy dữ liệu từ form input name="email"
+    $email = $_POST['email'] ?? '';
 
     // Kết nối DB
-    $conn = new mysqli("localhost", "root", "", "quanlysanpham");
+    $conn = new mysqli("localhost", "root", "", "clarins_cosmetics");
+    if ($conn->connect_error) {
+        die("Connection failed: " . $conn->connect_error);
+    }
     $conn->set_charset("utf8");
 
-    $stmt = $conn->prepare("SELECT user_id FROM users WHERE email = ?");
-    $stmt->bind_param("s", $username);
+    // Chuẩn bị câu truy vấn
+    $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
+    if (!$stmt) {
+        die("Prepare failed: (" . $conn->errno . ") " . $conn->error);
+    }
+    
+    // Gán tham số
+    $stmt->bind_param("s", $email);
     $stmt->execute();
     $stmt->store_result();
 
     if ($stmt->num_rows > 0) {
-        // Ở đây bạn có thể gửi email chứa link reset, hoặc hiển thị form đổi mật khẩu luôn
+        // Email tồn tại, có thể gửi email hướng dẫn reset hoặc hiện form đổi mật khẩu
         echo "<script>alert('Chúng tôi đã gửi hướng dẫn đổi mật khẩu vào email của bạn (demo).'); window.location.href='index.php';</script>";
     } else {
-        echo "<script>alert('Tên đăng nhập không tồn tại');</script>";
+        echo "<script>alert('Email không tồn tại');</script>";
     }
 
     $stmt->close();
@@ -34,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <h2>Quên mật khẩu</h2>
     <form method="POST" action="">
         <label for="email">Email:</label>
-        <input type="text" name="email" required>
+        <input type="text" id="email" name="email" required>
         <button type="submit">Gửi yêu cầu</button>
     </form>
 </body>
