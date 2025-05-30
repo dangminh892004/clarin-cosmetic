@@ -111,7 +111,7 @@ function setBadge($status)
                                     Brand
                                 </th>
                                 <th>
-                                    Price
+                                    Price (US$)
                                 </th>
                                 <th>
                                     Stock

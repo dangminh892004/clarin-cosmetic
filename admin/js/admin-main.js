@@ -135,3 +135,8 @@ function createPagination(data) {
     // Set limit select to current value
     $('#records_limit').val(data.limit);
 }
+
+function checkLeapYear(year) {
+    return !(year & 3 || year & 15 && !(year % 25));
+    // return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+}

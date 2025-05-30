@@ -33,10 +33,6 @@ class OrderDAO
 
         try {
             $this->prepared_statement = mysqli_prepare($this->connection, $sql);
-            
-if (!$this->prepared_statement) {
-    die("Prepare failed: " . mysqli_error($this->connection));
-}
             $this->prepared_statement->execute();
 
             $this->result_set = $this->prepared_statement->get_result();

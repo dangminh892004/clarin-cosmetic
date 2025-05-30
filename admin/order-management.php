@@ -308,6 +308,21 @@ function setBadge($status)
         window.location.href = url;
     }
 
+    function sortBy(column) {
+        const currentUrl = new URL(window.location.href);
+        const currentSortBy = currentUrl.searchParams.get('sortBy') || 'id';
+        const currentSortOrder = currentUrl.searchParams.get('sortOrder') || 'asc';
+
+        let newSortOrder = 'asc';
+        if (currentSortBy === column && currentSortOrder === 'asc') {
+            newSortOrder = 'desc';
+        }
+
+        currentUrl.searchParams.set('sortBy', column);
+        currentUrl.searchParams.set('sortOrder', newSortOrder);
+        window.location.href = currentUrl.toString();
+    }
+
     function getById(id) {
         $.ajax({
             type: 'GET',
