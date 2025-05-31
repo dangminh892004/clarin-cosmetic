@@ -19,30 +19,38 @@ class OrderController
     }
 
     public function filterAndSortData(array $data, string $searchTerm, string $sortBy, string $sortOrder): array
-    {
-        // Filter data based on search term
-        if (!empty($searchTerm)) {
-            $data = array_filter(
-                $data,
-                fn($item) =>
-                stripos($item['id'], $searchTerm) !== false ||
-                    stripos($item['userName'], $searchTerm) !== false ||
-                    stripos($item['total'], $searchTerm) !== false ||
-                    stripos($item['status'], $searchTerm) !== false
-            );
-        }
-
-        // Sort data based on sortBy and sortOrder
-        usort($data, function ($a, $b) use ($sortBy, $sortOrder) {
-            if ($sortOrder === 'asc') {
-                return $a[$sortBy] <=> $b[$sortBy];
-            } else {
-                return $b[$sortBy] <=> $a[$sortBy];
-            }
-        });
-
-        return array_values($data);
+{
+    // Filter data based on search term
+    if (!empty($searchTerm)) {
+        $data = array_filter(
+            $data,
+            fn($item) =>
+                stripos((string)$item['id'], $searchTerm) !== false ||
+                stripos((string)$item['userName'], $searchTerm) !== false ||
+                stripos((string)$item['total'], $searchTerm) !== false ||
+                stripos((string)$item['status'], $searchTerm) !== false
+        );
     }
+
+    // Sort data based on sortBy and sortOrder
+    usort($data, function ($a, $b) use ($sortBy, $sortOrder) {
+        $valA = (is_array($a) && array_key_exists($sortBy, $a)) ? $a[$sortBy] : null;
+        $valB = (is_array($b) && array_key_exists($sortBy, $b)) ? $b[$sortBy] : null;
+
+        if ($valA === null && $valB === null) return 0;
+        if ($valA === null) return 1;
+        if ($valB === null) return -1;
+
+        if ($sortOrder === 'asc') {
+            return $valA <=> $valB;
+        } else {
+            return $valB <=> $valA;
+        }
+    });
+
+    return array_values($data);
+}
+
 
     public function get_validation_errors(array $data, string $criteria): array
     {

@@ -1,7 +1,7 @@
 <div class="admin__sidebar user-select-none" style="width: 16rem">
     <div class="admin-sidebar__container">
         <div class="admin-sidebar__header">
-            <a href="/admin/dashboard" class="text-white">
+            <a href="../admin/admin-dashboard.php" class="text-white">
                 <h4 class="font-bold">Admin Panel</h4>
             </a>
 

@@ -140,39 +140,39 @@ function setBadge($status)
                                 echo "<tr><td colspan='7' class='text-center'>No records found</td></tr>";
                             }
                             foreach ($sortedData as $order) {
-                                echo "<tr>";
-                                echo "<td>" . htmlspecialchars($order['id']) . "</td>";
-                                echo "<td>" . htmlspecialchars($order['userName']) . "</td>";
-                                echo "<td>" . htmlspecialchars($order['total']) . "</td>";
-                                echo "<td>" . setBadge(htmlspecialchars($order['status'])) . "</td>";
+    if (!is_array($order)) continue;
 
-                                $payments = json_decode($controller->getOrderPaymentMethods($order['id']), true);
-                                if (empty($payments)) {
-                                    $paymentMethod = "N/A";
-                                } else {
-                                    foreach ($payments as $payment) {
-                                        if ($payment['paymentStatus'] == "Success") {
-                                            $paymentMethod = $payment['paymentMethod'];
-                                            break;
-                                        }
-                                    }
-                                }
+    echo "<tr>";
+    echo "<td>" . htmlspecialchars($order['id'] ?? '') . "</td>";
+    echo "<td>" . htmlspecialchars($order['userName'] ?? '') . "</td>";
+    echo "<td>" . htmlspecialchars($order['total'] ?? '') . "</td>";
+    echo "<td>" . setBadge(htmlspecialchars($order['status'] ?? '')) . "</td>";
 
-                                echo "<td>" . htmlspecialchars($paymentMethod) . "</td>";
-                                echo "<td>" . htmlspecialchars($order['orderedDate']) . "</td>";
+    $payments = json_decode($controller->getOrderPaymentMethods($order['id'] ?? 0), true);
+    $paymentMethod = "N/A";
+    if (!empty($payments) && is_array($payments)) {
+        foreach ($payments as $payment) {
+            if ($payment['paymentStatus'] == "Success") {
+                $paymentMethod = $payment['paymentMethod'];
+                break;
+            }
+        }
+    }
+    echo "<td>" . htmlspecialchars($paymentMethod) . "</td>";
+    echo "<td>" . htmlspecialchars($order['orderedDate'] ?? '') . "</td>";
 
-                                $id = htmlspecialchars($order['id']);
-                                echo "<td>
-                                        <button class='btn btn-outline-primary' data-id='{$id}' data-bs-toggle='modal' data-bs-target='#order-details-modal' 
-                                            onclick='getById({$id})'>
-                                            <i class='fas fa-circle-info'></i>
-                                        </button>
-                                        <button class='btn btn-outline-danger' onclick='deleteOrder($id)'>
-                                            <i class='fas fa-trash'></i>
-                                        </button>
-                                    </td>";
-                                echo "</tr>";
-                            }
+    $id = htmlspecialchars($order['id'] ?? '');
+    echo "<td>
+            <button class='btn btn-outline-primary' data-id='{$id}' data-bs-toggle='modal' data-bs-target='#order-details-modal' 
+                onclick='getById({$id})'>
+                <i class='fas fa-circle-info'></i>
+            </button>
+            <button class='btn btn-outline-danger' onclick='deleteOrder({$id})'>
+                <i class='fas fa-trash'></i>
+            </button>
+        </td>";
+    echo "</tr>";
+}
                             ?>
                         </tbody>
                     </table>
