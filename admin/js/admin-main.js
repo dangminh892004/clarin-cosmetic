@@ -140,3 +140,26 @@ function checkLeapYear(year) {
     return !(year & 3 || year & 15 && !(year % 25));
     // return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
 }
+
+function sortBy(column) {
+    const currentUrl = new URL(window.location.href);
+    const currentSortBy = currentUrl.searchParams.get("sortBy") || "id";
+    const currentSortOrder = currentUrl.searchParams.get("sortOrder") || "";
+
+    let newSortOrder = "";
+    if (currentSortBy === column) {
+        if (currentSortOrder === "asc") {
+            newSortOrder = "desc";
+        } else if (currentSortOrder === "desc") {
+            newSortOrder = "";
+        } else {
+            newSortOrder = "asc";
+        }
+    } else {
+        newSortOrder = ""; // Default to neutral if sorting by a different column
+    }
+
+    currentUrl.searchParams.set("sortBy", column);
+    currentUrl.searchParams.set("sortOrder", newSortOrder !== "" ? newSortOrder : "neu");
+    window.location.href = currentUrl.toString();
+}

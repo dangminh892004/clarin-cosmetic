@@ -38,9 +38,9 @@ session_start();
                                 </div>
                             </div>
                             <div class="card-body">
-                                <p class="text-2xl font-bold">$12,345</p>
+                                <p class="text-2xl font-bold">$<span id="total_revenue"></span></p>
                                 <div class="text-sm text-success">
-                                    <span class="me-1">+2.5%</span>
+                                    <span id="total_revenue_compare_to_previous"></span>
                                     <i class="fas fa-arrow-up-long"></i>
                                 </div>
                             </div>
@@ -53,9 +53,9 @@ session_start();
                                 </div>
                             </div>
                             <div class="card-body">
-                                <p class="text-2xl font-bold">456</p>
+                                <p class="text-2xl font-bold"><span id="total_products"></span></p>
                                 <div class="text-sm text-success">
-                                    <span class="me-1">+12.5%</span>
+                                    Compare to prev time: <span id="products_compare_to_previous"></span>
                                     <i class="fas fa-arrow-up-long"></i>
                                 </div>
                             </div>
@@ -68,10 +68,11 @@ session_start();
                                 </div>
                             </div>
                             <div class="card-body">
-                                <p class="text-2xl font-bold">800</p>
+                                <p class="text-2xl font-bold"><span id="total_customers"></span></p>
                                 <div class="text-sm text-success">
-                                    <span class="me-1">+3.8%</span>
+                                    <span>+3.8%</span>
                                     <i class="fas fa-arrow-up-long"></i>
+                                    <span style="color: #6a9955;">// Sample data</span>
                                 </div>
                             </div>
                         </div>
@@ -83,10 +84,10 @@ session_start();
                                 </div>
                             </div>
                             <div class="card-body">
-                                <p class="text-2xl font-bold">2500</p>
-                                <div class="text-sm text-danger">
-                                    <span class="me-1">-0.5%</span>
-                                    <i class="fas fa-arrow-down-long"></i>
+                                <p class="text-2xl font-bold"><span id="order_length"></span></p>
+                                <div class="text-sm text-success">
+                                    <span id="orders_compare_to_previous"></span>
+                                    <i class="fas fa-arrow-up-long"></i>
                                 </div>
                             </div>
                         </div>
@@ -110,7 +111,7 @@ session_start();
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    
+
                                                 </tbody>
                                             </table>
                                         </div>
@@ -121,7 +122,7 @@ session_start();
                             <div class="admin-dashboard__general-statistics">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h3 class="text-xl font-bold mb-2">Quick Stats</h3>
+                                        <h3 class="text-xl font-bold mb-2">Quick Stats (Sample stats)</h3>
                                         <div class="admin-dashboard__quick-stats">
                                             <div class="d-flex justify-content-between text-md">
                                                 <span class="text-muted">New Sign-ups</span>
@@ -152,11 +153,144 @@ session_start();
 </body>
 
 <script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
+<script src="./js/admin-revenue.js" type="text/javascript" charset="UTF-8"></script>
 
 <script lang="javascript">
+    const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth();
+
     $(document).ready(() => {
         createSidebarElements();
+        fetchAllProducts();
+        fetchAllOrders();
     });
+
+    function fetchAllProducts() {
+        $.ajax({
+            url: "./api/products/get-all.php",
+            method: "GET",
+            dataType: "json"
+        }).done((response, textStatus, jqXHR) => {
+            if (jqXHR.status === 200) {
+                const data = JSON.parse(response.data);
+                $("#total_products").text(data.length);
+
+                const thisMonthProducts = data.filter(product => {
+                    return new Date(product.createAt).getMonth() === currentMonth &&
+                        new Date(product.createAt).getFullYear() === currentYear;
+                }).length;
+
+                const percentageChange = thisMonthProducts / (data.length - thisMonthProducts) * 100;
+                if (percentageChange >= 0) {
+                    $("#products_compare_to_previous")
+                        .parent()
+                        .removeClass("text-danger")
+                        .addClass("text-success");
+                    $("#products_compare_to_previous")
+                        .siblings("i")
+                        .removeClass("fa-arrow-down-long")
+                        .addClass("fa-arrow-up-long");
+                } else {
+                    $("#products_compare_to_previous")
+                        .parent()
+                        .removeClass("text-success")
+                        .addClass("text-danger");
+                    $("#products_compare_to_previous")
+                        .siblings("i")
+                        .removeClass("fa-arrow-up-long")
+                        .addClass("fa-arrow-down-long");
+                }
+
+                $("#products_compare_to_previous").text(percentageChange.toFixed(2) + "%");
+            } else {
+                console.error("Error fetching products:", response.message);
+            }
+        }).fail((xhr, status, error) => {
+            console.error("AJAX Error:", status, error);
+        });
+    }
+
+    function fetchAllOrders() {
+        $.ajax({
+            url: "./api/orders/get-all.php",
+            method: "GET",
+            dataType: "json"
+        }).done((response, textStatus, jqXHR) => {
+            if (jqXHR.status === 200) {
+                const data = JSON.parse(response.data);
+
+                getThisMonthRevenue(data);
+                getRevenueByDate(data);
+                getRevenueByMonth(data);
+                var totalRevenue = data.reduce((acc, order) => acc + order.total, 0);
+                var orderLength = data.length;
+
+                getTotalCustomers(data);
+
+                if (thisMonthRevenue === 0) {
+                    $("#total_revenue_compare_to_previous").text("0%");
+                    $("#total_revenue_compare_to_previous")
+                        .parent()
+                        .removeClass("text-success")
+                        .addClass("text-danger")
+                        .find("i")
+                        .remove("i");
+                } else {
+                    $("#total_revenue_compare_to_previous")
+                        .parent()
+                        .removeClass("text-danger")
+                        .addClass("text-success");
+                    $("#total_revenue_compare_to_previous")
+                        .siblings("i")
+                        .removeClass("fa-arrow-down-long")
+                        .addClass("fa-arrow-up-long");
+                    $("#total_revenue_compare_to_previous").text(((thisMonthRevenue / totalRevenue) * 100).toFixed(2) + "%");
+                }
+                $("#total_revenue").text(totalRevenue.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }));
+
+                var ordersThisMonth = data.filter(order => {
+                    return new Date(order.orderedDate).getMonth() === new Date().getMonth() &&
+                        new Date(order.orderedDate).getFullYear() === new Date().getFullYear()
+                }).length;
+
+                if (ordersThisMonth === 0) {
+                    $("#orders_compare_to_previous").text("0%");
+                    $("#orders_compare_to_previous")
+                        .parent()
+                        .removeClass("text-success")
+                        .addClass("text-danger")
+                        .find("i")
+                        .remove("i");
+                } else {
+                    $("#orders_compare_to_previous")
+                        .parent()
+                        .removeClass("text-danger")
+                        .addClass("text-success");
+                    $("#orders_compare_to_previous")
+                        .siblings("i")
+                        .removeClass("fa-arrow-down-long")
+                        .addClass("fa-arrow-up-long");
+                }
+                $("#orders_compare_to_previous").text(((ordersThisMonth / (orderLength - ordersThisMonth)) * 100).toFixed(2) + "%");
+                $("#order_length").text(orderLength);
+
+                $("#total_customers").text(totalCustomers);
+            } else {
+                console.error("Error fetching orders:", data.message);
+            }
+        }).fail((xhr, status, error) => {
+
+            if (status === 500) {
+                toastr.error(error.error.message, "Error", toastrOptions);
+                console.error("Internal Server Error:", error);
+                return;
+            }
+            console.error("AJAX Error:", status, error);
+        });
+    }
 </script>
 
 </html>

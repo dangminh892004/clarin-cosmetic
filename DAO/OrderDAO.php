@@ -2,7 +2,15 @@
 
 namespace Src\DAO;
 
+use Src\Entity\Payment;
+
+require_once dirname(__DIR__) . "/Utils/functions.php";
+require_once dirname(__DIR__) . "/Entity/OrderProduct.php";
+require_once dirname(__DIR__) . "/Entity/Payment.php";
+require_once dirname(__DIR__) . "/Utils/ErrorHandler.php";
+
 use mysqli_sql_exception;
+use Src\Entity\OrderProduct;
 use Src\Utils\ErrorHandler;
 
 class OrderDAO

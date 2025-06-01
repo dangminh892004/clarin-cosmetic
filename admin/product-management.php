@@ -33,7 +33,20 @@ function setBadge($status)
     }
 }
 
+function setSortBy($column)
+{
+    $currentSortBy = $_GET["sortBy"] ?? "id";
+    $currentSortOrder = $_GET["sortOrder"] ?? "neu";
 
+    if ($currentSortBy === $column) {
+        return $currentSortOrder === "asc"
+            ? '<i class="fas fa-arrow-up"></i>'
+            : ($currentSortOrder === "desc"
+                ? '<i class="fas fa-arrow-down"></i>'
+                : "<i class='fas fa-minus'></i>");
+    }
+    return "<i class='fas fa-minus'></i>";
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -48,6 +61,7 @@ function setBadge($status)
     <link rel="stylesheet" href="./css/admin-layout.css">
     <link rel="stylesheet" href="./css/admin-general.css">
     <link rel="stylesheet" href="./css/product-management.css">
+    <script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
 </head>
 
 <body>
@@ -98,35 +112,35 @@ function setBadge($status)
                                 <th>
                                     No.
                                 </th>
-                                <th>
-                                    ID
+                                <th onclick="sortBy('id')">
+                                    ID <?php echo setSortBy('id'); ?>
                                 </th>
-                                <th>
-                                    Name
+                                <th onclick="sortBy('name')">
+                                    Name <?php echo setSortBy('name'); ?>
                                 </th>
-                                <th>
-                                    Category
+                                <th onclick="sortBy('category')">
+                                    Category <?php echo setSortBy('category'); ?>
                                 </th>
-                                <th>
-                                    Brand
+                                <th onclick="sortBy('brand')">
+                                    Brand <?php echo setSortBy('brand'); ?>
                                 </th>
-                                <th>
-                                    Price (US$)
+                                <th onclick="sortBy('price')">
+                                    Price (US$) <?php echo setSortBy('price'); ?>
                                 </th>
-                                <th>
-                                    Stock
+                                <th onclick="sortBy('stockQuantity')">
+                                    Stock <?php echo setSortBy('stockQuantity'); ?>
                                 </th>
-                                <th>
-                                    Sold
+                                <th onclick="sortBy('sold')">
+                                    Sold <?php echo setSortBy('sold'); ?>
                                 </th>
-                                <th>
-                                    Status
+                                <th onclick="sortBy('status')">
+                                    Status <?php echo setSortBy('status'); ?>
                                 </th>
-                                <th>
-                                    Created at
+                                <th onclick="sortBy('createAt')">
+                                    Created at <?php echo setSortBy('createAt'); ?>
                                 </th>
-                                <th>
-                                    Updated at
+                                <th onclick="sortBy('updateAt')">
+                                    Updated at <?php echo setSortBy('updateAt'); ?>
                                 </th>
                                 <th>Actions</th>
                             </tr>
@@ -134,20 +148,59 @@ function setBadge($status)
                         <tbody>
                             <?php
                             $products = json_decode($dao->getAll(), true);
-                            $searchTerm = $_GET['q'] ?? '';
-                            $sortBy = $_GET['sortBy'] ?? 'id';
-                            $sortOrder = $_GET['sortOrder'] ?? 'asc';
-                            $sortOrder = strtolower($sortOrder) === 'asc' ? 'asc' : 'desc';
+                            $id = $_GET['id'] ?? "";
 
-                            $filteredSortedData = $controller->filterAndSortData($products, $searchTerm, $sortBy, $sortOrder);
+                            if (!$products) {
+                                http_response_code(404);
+                                echo "<tr><td colspan='12' class='text-center'>No product found</td></tr>";
+                            }
 
-                            $limit = $_GET['limit'] ?? 10;
+                            $searchTerm = $_GET["q"] ?? "";
+                            $searchTerm = trim($searchTerm); // Trim whitespace
+                            $searchTerm = htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); // Escape special characters
+
+                            $criteria = ["id", "name", "category", "brand", "price", "stockQuantity", "sold", "status", "createAt", "updateAt"];
+
+                            $sortBy = $_GET["sortBy"] ?? "id";
+
+                            $sortOrder = $_GET["sortOrder"] ?? "neu";
+                            $sortOrder = strtolower($sortOrder) === "asc" ? "asc" : (strtolower($sortOrder) === "desc" ? "desc" : "neu");
+
+                            if (isset($id) && !empty($id)) {
+                                $product = json_decode($dao->getOne("id", $id), true);
+                                $product ? $filteredSortedData = [$product] : $filteredSortedData = [];
+                            } else {
+                                $filteredSortedData = $controller->filterAndSortData(
+                                    $products,
+                                    $searchTerm,
+                                    $sortBy,
+                                    $sortOrder,
+                                    $criteria
+                                );
+                            }
+
+                            $limit = $_GET["limit"] ?? 10; // Ensure limit is positive
+                            $limit = $limit && (int)$limit > 0 ? $limit : 10; // Default to 10 if not set or invalid
+
+                            $active = $_GET["page"] ?? 1; // Ensure active is an integer, default to 1
+                            $active = $active && (int)$active > 0 ? $active : 1; // Ensure active is positive
+
+                            $offset = ($active - 1) * $limit;
+
                             $total = count($filteredSortedData);
                             $totalPages = ceil($total / $limit);
-                            $active = $_GET['page'] ?? 1;
-                            $offset = ($active - 1) * $limit;
-                            $start = ($active - 1) * $limit;
-                            $end = min($start + $limit, $total);
+
+                            if ($total === 0) {
+                                $start = 0;
+                                $end = 0;
+                            } else {
+                                $start = ($active - 1) * $limit;
+                                $start = max($start, 0); // Ensure start is not negative
+
+                                $end = min($start + $limit, $total);
+                                $end = max($end, $start + 1); // Ensure end is positive
+                            }
+
                             $sortedData = array_slice($filteredSortedData, $offset, $limit);
 
                             $i = 1;
@@ -158,23 +211,23 @@ function setBadge($status)
                             // Display the filtered and sorted data
                             if (empty($filteredSortedData)) {
                                 echo "<tr><td colspan='12' class='text-center'>No records found</td></tr>";
-                            }
-                            foreach ($sortedData as $product) {
-                                echo "<tr>";
-                                echo "<td>" . ($i++) . "</td>";
-                                echo "<td>" . htmlspecialchars($product['id']) . "</td>";
-                                echo "<td>" . htmlspecialchars($product['name']) . "</td>";
-                                echo "<td>" . htmlspecialchars($product['category']) . "</td>";
-                                echo "<td>" . htmlspecialchars($product['brand']) . "</td>";
-                                echo "<td>" . htmlspecialchars($product['price']) . "</td>";
-                                echo "<td>" . htmlspecialchars($product['stock_quantity']) . "</td>";
-                                echo "<td>" . htmlspecialchars($product['sold']) . "</td>";
-                                echo "<td>" . setBadge($product['status'] ? "Active" : "Inactive") . "</td>";
-                                echo "<td>" . htmlspecialchars($product['create_at']) . "</td>";
-                                echo "<td>" . htmlspecialchars($product['update_at']) . "</td>";
+                            } else {
+                                foreach ($sortedData as $product) {
+                                    echo "<tr>";
+                                    echo "<td>" . ($i++) . "</td>";
+                                    echo "<td>" . htmlspecialchars($product['id']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($product['name']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($product['category']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($product['brand']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($product['price']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($product['stockQuantity']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($product['sold']) . "</td>";
+                                    echo "<td>" . setBadge($product['status'] ? "Active" : "Inactive") . "</td>";
+                                    echo "<td>" . htmlspecialchars($product['createAt']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($product['updateAt']) . "</td>";
 
-                                $id = htmlspecialchars($product['id']);
-                                echo "<td>
+                                    $id = htmlspecialchars($product['id']);
+                                    echo "<td>
                                         <button class='btn btn-outline-primary' data-id='{$id}' data-bs-toggle='modal' data-bs-target='#product-modify__modal' 
                                             onclick='showModifyProductModal.call(this)'>
                                             <i class='fas fa-edit'></i>
@@ -183,7 +236,8 @@ function setBadge($status)
                                             <i class='fas fa-trash'></i>
                                         </button>
                                     </td>";
-                                echo "</tr>";
+                                    echo "</tr>";
+                                }
                             }
                             ?>
                         </tbody>
@@ -283,7 +337,7 @@ function setBadge($status)
     </div>
 </body>
 
-<script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
+<script src="./js/toastr.js" type="text/javascript" charset="UTF-8"></script>
 
 <script lang="javascript">
     $(document).ready(() => {
@@ -321,6 +375,8 @@ function setBadge($status)
         } else {
             $("#product-modify__modal .modal-title").text("Update Product");
             const productId = $(this).data('id');
+            console.log("Product ID:", productId);
+
             const product = <?php echo json_encode($products); ?>.find(product => product.id == productId);
 
             let img = JSON.parse(product.image_url || "[]")
@@ -335,10 +391,10 @@ function setBadge($status)
                 $('#product-id').val(product.id);
                 $('#product-name').val(product.name);
                 $('#product-price').val(product.price);
-                $('#product-stock').val(product.stock_quantity);
-                $('#product-category').val(product.category_id);
-                $('#product-brand').val(product.brand_id);
-                $('#product-image-url').val(product.image_url);
+                $('#product-stock').val(product.stockQuantity);
+                $('#product-category').val(product.categoryId);
+                $('#product-brand').val(product.brandId);
+                $('#product-image-url').val(product.imageUrl);
                 $('#product-description').val(product.description);
                 $('#product-status').val(product.status);
                 $('#status-group').show();
@@ -373,34 +429,51 @@ function setBadge($status)
         console.log(data);
 
         // Validate the form data
-        const productid = Number($('#product-id').val());
-        const url = productid ? `./api/products/update.php?id=${productid}` : './api/products/create.php';
+        const productId = Number($('#product-id').val());
+        const url = productId ? `./api/products/update.php?id=${productId}` : './api/products/create.php';
 
-        // $.ajax({
-        //     type: userId ? 'PATCH' : 'POST',
-        //     url: url,
-        //     data: JSON.stringify(data),
-        //     processData: false,
-        //     contentType: "application/json",
-        //     dataType: "json" // Đảm bảo parse response thành JSON
-        // }).done((response, textStatus, jqXHR) => {
+        console.log("Submitting data to:", url);
 
-        // }).fail((e) => {
-        //     const error = e.responseJSON || JSON.parse(e.responseText);
-        //     console.error(error.message);
+        $.ajax({
+            type: productId ? 'PATCH' : 'POST',
+            url: url,
+            data: JSON.stringify(data),
+            processData: false,
+            contentType: "application/json",
+            dataType: "json" // Đảm bảo parse response thành JSON
+        }).done((response, textStatus, jqXHR) => {
+            if (jqXHR.status === 201) {
+                toastr.success(response.message, "Success", toastrOptions);
+                $('#product-modify__modal').modal('hide');
 
-        //     if ([400, 401, 403, 405, 409].includes(e.status)) {
-        //         toastr.error(error.message, "Error");
-        //         return;
-        //     }
+                setTimeout(() => {
+                    location.reload();
+                }, 3000);
+            } else {
+                toastr.error("Unexpected response status: " + jqXHR.status, "Error", toastrOptions);
+            }
+        }).fail((e) => {
+            const error = e.responseJSON || JSON.parse(e.responseText);
 
-        //     if (e.status === 422) {
-        //         // toastr.error(error.errors.join(" ").toString(), "Error");
-        //         const errors = error.errors || [error.message];
-        //         toastr.error(errors.join("<br>"), "Unprocessable Entity");
-        //         return;
-        //     }
-        // });
+            if ([400, 401, 403, 405, 409].includes(e.status)) {
+                toastr.error(error.message, "Error", toastrOptions);
+                return;
+            }
+
+            if (e.status === 500) {
+                toastr.error(error.error.message, "Error", toastrOptions);
+                console.error("Internal Server Error:", error);
+                return;
+            }
+
+            if (e.status === 422) {
+                // toastr.error(error.errors.join(" ").toString(), "Error");
+                const errors = error.errors || [error.message];
+                console.error("Validation errors:", error);
+                toastr.error(errors.join("<br>"), "Unprocessable Entity", toastrOptions);
+                return;
+            }
+        });
     }
 
     function deleteProduct(id) {
@@ -422,13 +495,14 @@ function setBadge($status)
                     dataType: "json"
                 }).done((response, textStatus, jqXHR) => {
                     if (jqXHR.status === 200) {
-                        toastr.success(response.message, "Success");
+                        toastr.success(response.message, "Success", toastrOptions);
                         setTimeout(() => {
                             location.reload();
                         }, 3000);
                     }
                 }).fail((e) => {
                     const error = e.responseJSON || JSON.parse(e.responseText);
+                    // const error = e.responseText;
                     console.error(error.message);
                     toastr.error(error.message, "Error");
                 });
