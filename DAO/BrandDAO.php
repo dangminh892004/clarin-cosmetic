@@ -2,6 +2,10 @@
 
 namespace Src\DAO;
 
+require_once dirname(__DIR__) . "/Utils/functions.php";
+require_once dirname(__DIR__) . "/Entity/Brand.php";
+require_once dirname(__DIR__) . "/Utils/ErrorHandler.php";
+
 use mysqli_sql_exception;
 use Src\Entity\Brand;
 use Src\Utils\ErrorHandler;
@@ -107,7 +111,7 @@ class BrandDAO
 
         try {
             $this->prepared_statement = mysqli_prepare($this->connection, $sql);
-            $this->prepared_statement->bind_param("i", $val);
+            $this->prepared_statement->bind_param("s", $val);
             $this->prepared_statement->execute();
 
             $this->result_set = $this->prepared_statement->get_result();

@@ -2,15 +2,22 @@
 
 namespace Src\DAO;
 
+require_once dirname(__DIR__) . "/Utils/functions.php";
+require_once dirname(__DIR__) . "/Entity/Category.php";
+require_once dirname(__DIR__) . "/Utils/ErrorHandler.php";
+
+use mysqli;
+use mysqli_result;
 use mysqli_sql_exception;
+use mysqli_stmt;
 use Src\Entity\Category;
 use Src\Utils\ErrorHandler;
 
 class CategoryDAO
 {
-    private $connection;
-    private $prepared_statement = null;
-    private $result_set = null;
+    private mysqli $connection;
+    private mysqli_stmt $prepared_statement;
+    private mysqli_result $result_set;
 
     public function __construct($database)
     {
@@ -35,12 +42,12 @@ class CategoryDAO
 
             if ($num > 0) {
                 while ($result = mysqli_fetch_array($this->result_set, MYSQLI_ASSOC)) {
-                    $category = [
-                        'id' => $result['id'],
-                        'name' => $result['name'],
-                        'status' => $result['status'],
-                    ];
-                    array_push($categories, $category);
+                    $category = new Category(
+                        $result['id'],
+                        $result['name'],
+                        $result['status'],
+                    );
+                    array_push($categories, $category->jsonSerialize());
                 }
                 return setUnescapedAndPrettyJsonFlags($categories);
             } else {

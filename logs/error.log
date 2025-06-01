@@ -1,0 +1,76 @@
+[2025-06-01 05:49:01] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:03] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:10] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:11] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:11] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:12] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:12] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:12] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:12] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:12] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:13] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 05:49:15] Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '.id AS payment_id
+        p.order_id
+    FROM orders o
+    JOIN users u ON o.' at line 4 (Code: 1064) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\OrderDAO.php on line 186
+[2025-06-01 07:56:37] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 07:58:26] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:00:20] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:03:00] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:03:01] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:03:01] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:03:01] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:07:43] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:12:20] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:13:34] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:13:54] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:15:52] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:16:57] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:17:16] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:17:38] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:17:38] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:18:52] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:19:07] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:21:58] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:23:17] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:24:16] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:24:17] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:24:19] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:25:13] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:25:55] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:27:43] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:29:32] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 08:31:34] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460

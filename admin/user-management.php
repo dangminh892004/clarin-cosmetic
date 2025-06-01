@@ -15,6 +15,21 @@ $connection = $database->get_connection();
 $dao = new UserDAO($connection);
 $controller = new UserController($dao);
 
+function setSortBy($column)
+{
+    $currentSortBy = $_GET["sortBy"] ?? "id";
+    $currentSortOrder = $_GET["sortOrder"] ?? "neu";
+
+    if ($currentSortBy === $column) {
+        return $currentSortOrder === "asc"
+            ? '<i class="fas fa-arrow-up"></i>'
+            : ($currentSortOrder === "desc"
+                ? '<i class="fas fa-arrow-down"></i>'
+                : "<i class='fas fa-minus'></i>");
+    }
+    return "<i class='fas fa-minus'></i>";
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -29,6 +44,8 @@ $controller = new UserController($dao);
     <link rel="stylesheet" href="./css/admin-layout.css">
     <link rel="stylesheet" href="./css/admin-general.css">
     <link rel="stylesheet" href="./css/user-management.css">
+
+    <script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
 </head>
 
 <body>
@@ -77,32 +94,32 @@ $controller = new UserController($dao);
                         <thead>
                             <tr>
                                 <th>No.</th>
-                                <th>
-                                    ID
+                                <th onclick="sortBy('id')">
+                                    ID <?php echo setSortBy('id'); ?>
                                 </th>
-                                <th>
-                                    Full name
+                                <th onclick="sortBy('name')">
+                                    Full name <?php echo setSortBy('name'); ?>
                                 </th>
-                                <th>
-                                    Gender
+                                <th onclick="sortBy('gender')">
+                                    Gender <?php echo setSortBy('gender'); ?>
                                 </th>
-                                <th>
-                                    Email
+                                <th onclick="sortBy('email')">
+                                    Email <?php echo setSortBy('email'); ?>
                                 </th>
-                                <th>
-                                    Phone
+                                <th onclick="sortBy('phone')">
+                                    Phone <?php echo setSortBy('phone'); ?>
                                 </th>
-                                <th>
-                                    Role
+                                <th onclick="sortBy('role')">
+                                    Role <?php echo setSortBy('role'); ?>
                                 </th>
-                                <th>
-                                    Status
+                                <th onclick="sortBy('status')">
+                                    Status <?php echo setSortBy('status'); ?>
                                 </th>
-                                <th>
-                                    Registered date
+                                <th onclick="sortBy('create_at')">
+                                    Registered date <?php echo setSortBy('create_at'); ?>
                                 </th>
-                                <th>
-                                    Last login
+                                <th onclick="sortBy('logged_in')">
+                                    Last login <?php echo setSortBy('logged_in'); ?>
                                 </th>
                                 <th>Actions</th>
                             </tr>
@@ -110,30 +127,61 @@ $controller = new UserController($dao);
                         <tbody class="user-management__table-body">
                             <?php
                             $users = json_decode($dao->getAll(), true);
-
-                            $searchTerm = $_GET['q'] ?? "";
                             $id = $_GET['id'] ?? "";
-                            $sortBy = $_GET['sortBy'] ?? 'id';
-                            $sortOrder = $_GET['sortOrder'] ?? 'asc';
-                            $sortOrder = strtolower($sortOrder) === 'asc' ? 'asc' : 'desc';
+
+                            if (!$users) {
+                                http_response_code(404);
+                                echo "<tr><td colspan='11' class='text-center'>No user found</td></tr>";
+                            }
+
+                            $searchTerm = $_GET["q"] ?? "";
+                            $searchTerm = trim($searchTerm); // Trim whitespace
+                            $searchTerm = htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); // Escape special characters
+
+                            $criteria = ["id", "name", "gender", "email", "phone", "role", "status", "create_at", "logged_in"];
+
+                            $sortBy = $_GET["sortBy"] ?? "id";
+
+                            $sortOrder = $_GET["sortOrder"] ?? "neu";
+                            $sortOrder = strtolower($sortOrder) === "asc" ? "asc" : (strtolower($sortOrder) === "desc" ? "desc" : "neu");
 
                             if (isset($id) && !empty($id)) {
                                 $user = json_decode($dao->getOne("id", $id), true);
                                 $user ? $filteredSortedData = [$user] : $filteredSortedData = [];
                             } else {
-                                $filteredSortedData = $controller->filterAndSortData($users, $searchTerm, $sortBy, $sortOrder);
+                                $filteredSortedData = $controller->filterAndSortData(
+                                    $users,
+                                    $searchTerm,
+                                    $sortBy,
+                                    $sortOrder,
+                                    $criteria
+                                );
                             }
 
-                            $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
-                            $active = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+                            $limit = $_GET["limit"] ?? 10; // Ensure limit is positive
+                            $limit = $limit && (int)$limit > 0 ? $limit : 10; // Default to 10 if not set or invalid
+
+                            $active = $_GET["page"] ?? 1; // Ensure active is an integer, default to 1
+                            $active = $active && (int)$active > 0 ? $active : 1; // Ensure active is positive
 
                             $offset = ($active - 1) * $limit;
+
                             $total = count($filteredSortedData);
                             $totalPages = ceil($total / $limit);
-                            
-                            $start = ($active - 1) * $limit;
-                            $end = min($start + $limit, $total);
+
+                            if ($total === 0) {
+                                $start = 0;
+                                $end = 0;
+                            } else {
+                                $start = ($active - 1) * $limit;
+                                $start = max($start, 0); // Ensure start is not negative
+
+                                $end = min($start + $limit, $total);
+                                $end = max($end, $start + 1); // Ensure end is positive
+                            }
+
                             $sortedData = array_slice($filteredSortedData, $offset, $limit);
+
                             $i = 1;
                             if ($active > $totalPages) {
                                 $active = $totalPages;
@@ -213,7 +261,7 @@ $controller = new UserController($dao);
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" User</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form id="user-modify-form" onsubmit="onSubmitUserModifyForm(event)">
@@ -275,7 +323,7 @@ $controller = new UserController($dao);
     </div>
 </body>
 
-<script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
+<script src="./js/toastr.js" type="text/javascript" charset="UTF-8"></script>
 
 <script lang="javascript">
     $(document).ready(() => {
@@ -304,8 +352,8 @@ $controller = new UserController($dao);
             $('#status-group').hide();
             $('#password-group').show();
         } else {
-            $("#user-modify__modal .modal-title").text("Update User");
             const userId = $(this).data('id');
+            $("#user-modify__modal .modal-title").text(`Update User #${userId}`);
             const user = <?php echo json_encode($users); ?>.find(user => user.id == userId);
             console.log(user);
             if (user) {
@@ -334,20 +382,6 @@ $controller = new UserController($dao);
 
         // Redirect to the search URL
         window.location.href = url;
-
-        // $.ajax({
-        //     type: 'GET',
-        //     url: url,
-        //     dataType: 'json'
-        // }).done((response) => {
-        //     // Handle the response
-        //     console.log(response);
-        // }).fail((e) => {
-        //     // const error = e.responseJSON || JSON.parse(e.responseText);
-        //     const error = e.responseText;
-        //     console.error(error);
-        //     toastr.error(error.message, "Error");
-        // });
     }
 
     function onSubmitUserModifyForm(e) {
@@ -392,6 +426,12 @@ $controller = new UserController($dao);
                 return;
             }
 
+            if (e.status === 500) {
+                toastr.error(error.error.message, "Error 500", toastrOptions);
+                console.error("Internal Server Error:", error);
+                return;
+            }
+
             if (e.status === 422) {
                 // toastr.error(error.errors.join(" ").toString(), "Error");
                 const errors = error.errors || [error.message];
@@ -420,7 +460,7 @@ $controller = new UserController($dao);
                     dataType: "json"
                 }).done((response, textStatus, jqXHR) => {
                     if (jqXHR.status === 200) {
-                        toastr.success(response.message, "Success");
+                        toastr.success(response.message, "Success", toastrOptions);
                         setTimeout(() => {
                             location.reload();
                         }, 3000);

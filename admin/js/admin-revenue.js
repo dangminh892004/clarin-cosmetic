@@ -47,7 +47,6 @@ function getRevenueByDate(data) {
         const day = orderDate.getDate() - 1; // Adjust for zero-based index
         revenue[day] += order.total;
     });
-    console.log("Daily Revenue:", revenue);
 
     // Ensure dailyRevenue has the same length as the number of days in the month
     if (revenue.length < daysInMonth) {
@@ -66,7 +65,6 @@ function getRevenueByMonth(data) {
         const month = orderDate.getMonth();
         revenue[month] += order.total;
     });
-    console.log("Monthly Revenue:", revenue);
 
     monthlyRevenue = revenue;
 }

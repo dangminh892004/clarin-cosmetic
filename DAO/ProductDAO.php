@@ -7,10 +7,12 @@ use mysqli_sql_exception;
 use Src\Entity\Brand;
 use Src\Entity\Category;
 use Src\Entity\Product;
-use Src\Entity\User;
 use Src\Utils\ErrorHandler;
 
-include_once dirname(__DIR__) . "/Utils/functions.php";
+require_once dirname(__DIR__) . "/Entity/Product.php";
+require_once dirname(__DIR__) . "/Utils/functions.php";
+require_once dirname(__DIR__) . "/Utils/ErrorHandler.php";
+
 
 class ProductDAO
 {
@@ -61,18 +63,18 @@ class ProductDAO
                     $products[] = [
                         'id' => $result['id'],
                         'name' => $result['name'],
-                        'category_id' => $result['category_id'],
-                        'brand_id' => $result['brand_id'],
+                        'categoryId' => $result['category_id'],
+                        'brandId' => $result['brand_id'],
                         'category' => $result['category_name'],
                         'brand' => $result['brand_name'],
                         'price' => $result['price'],
-                        'stock_quantity' => $result['stock_quantity'],
+                        'stockQuantity' => $result['stock_quantity'],
                         'description' => $result['description'],
-                        'image_url' => $result['image_url'],
+                        'imageUrl' => $result['image_url'],
                         'sold' => $result['sold'],
                         'status' => $result['status'],
-                        'create_at' => $result["create_at"],
-                        'update_at' => $result["update_at"],
+                        'createAt' => $result["create_at"],
+                        'updateAt' => $result["update_at"],
                     ];
                 }
                 return setUnescapedAndPrettyJsonFlags($products);

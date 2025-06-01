@@ -15,6 +15,7 @@ $dao = new ProductDAO($connection);
 $controller = new ProductController($dao);
 
 $data = (array) json_decode(file_get_contents("php://input"), true);
+header("Content-Type: application/json; charset=UTF-8");
 
 $errors = $controller->get_validation_errors($data);
 if (!empty($errors)) {
@@ -38,9 +39,9 @@ if ($exists && (!isset($decode["code"]) || !$decode["code"] == 404)) {
     ]));
 }
 
-$id = $dao->create($data);
+$result = $dao->create($data);
 http_response_code(201);
 echo setUnescapedAndPrettyJsonFlags([
     "message" => "Product created successfully.",
-    "id" => $id
+    "id" => $result
 ]);

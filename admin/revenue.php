@@ -392,7 +392,6 @@ $connection = $database->get_connection();
             .nice() // Nice the scale for better readability
             .range([size.height - margin.bottom, margin.top]);
 
-        // Y axis
         const yAxis = g => g
             .attr("transform", `translate(${margin.left},0)`) // transform to position Y axis
             .call( // call the axis and format ticks
@@ -528,8 +527,8 @@ $connection = $database->get_connection();
     }
 
     // Draw chart on page load
-    document.addEventListener("DOMContentLoaded", drawDailyRevenueChart);
-    document.addEventListener("DOMContentLoaded", drawMonthlyRevenueChart);
+    document.addEventListener("DOMContentLoaded", drawDailyRevenueChart());
+    document.addEventListener("DOMContentLoaded", drawMonthlyRevenueChart());
 </script>
 
 <script lang="javascript">
@@ -577,8 +576,11 @@ $connection = $database->get_connection();
                         .removeClass("fa-arrow-down-long")
                         .addClass("fa-arrow-up-long");
                 }
-                $("#total_revenue_compare_to_last_month").text(((thisMonthRevenue / totalRevenue) * 100).toFixed(2) + "%");
-                $("#total_revenue").text(totalRevenue.toFixed(2));
+                $("#total_revenue_compare_to_last_month").text(((thisMonthRevenue / (totalRevenue - thisMonthRevenue)) * 100).toFixed(2) + "%");
+                $("#total_revenue").text(totalRevenue.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }));
 
                 var ordersThisMonth = data.filter(order => {
                     return new Date(order.orderedDate).getMonth() === new Date().getMonth() &&
@@ -603,7 +605,7 @@ $connection = $database->get_connection();
                         .removeClass("fa-arrow-down-long")
                         .addClass("fa-arrow-up-long");
                 }
-                $("#orders_compare_to_last_month").text(((ordersThisMonth / orderLength) * 100).toFixed(2) + "%");
+                $("#orders_compare_to_last_month").text(((ordersThisMonth / (orderLength - ordersThisMonth)) * 100).toFixed(2) + "%");
                 $("#order_length").text(orderLength);
 
                 $("#total_customers").text(totalCustomers);
@@ -632,7 +634,10 @@ $connection = $database->get_connection();
 
                 const percentageChange = (revenueChange / lastRecentMonthRevenue) * 100;
                 $("#revenue_compare_to_last_month").text(percentageChange.toFixed(2) + "%");
-                $("#this_month_revenue").text(thisMonthRevenue.toFixed(2));
+                $("#this_month_revenue").text(thisMonthRevenue.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }));
 
                 // Draw the chart after fetching data
                 drawDailyRevenueChart();

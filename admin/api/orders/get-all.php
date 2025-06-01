@@ -15,7 +15,7 @@ if (!$orders) {
     http_response_code(404);
     echo setUnescapedAndPrettyJsonFlags([
         "code" => 404,
-        "message" => "No orders found."
+        "message" => "No order found."
     ]);
     return;
 }

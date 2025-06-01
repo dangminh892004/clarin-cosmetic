@@ -19,19 +19,34 @@ $controller = new OrderController($dao);
 function setBadge($status)
 {
     switch (strtolower($status)) {
-        case 'pending':
-            return '<span class="badge bg-warning text-dark">Pending</span>';
-        case 'paid':
-            return '<span class="badge bg-info text-dark">Paid</span>';
-        case 'shipped':
-            return '<span class="badge bg-primary text-white">Shipped</span>';
-        case 'completed':
-            return '<span class="badge bg-success text-white">Completed</span>';
-        case 'cancelled':
-            return '<span class="badge bg-danger text-white">Cancelled</span>';
+        case "pending":
+            return "<span class='badge bg-warning text-dark'>Pending</span>";
+        case "paid":
+            return "<span class='badge bg-info text-dark'>Paid</span>";
+        case "shipped":
+            return "<span class='badge bg-primary text-white'>Shipped</span>";
+        case "completed":
+            return "<span class='badge bg-success text-white'>Completed</span>";
+        case "cancelled":
+            return "<span class='badge bg-danger text-white'>Cancelled</span>";
         default:
-            return '<span class="badge bg-secondary text-white">Unknown</span>';
+            return "<span class='badge bg-secondary text-white'>Unknown</span>";
     }
+}
+
+function setSortBy($column)
+{
+    $currentSortBy = $_GET["sortBy"] ?? "id";
+    $currentSortOrder = $_GET["sortOrder"] ?? "neu";
+
+    if ($currentSortBy === $column) {
+        return $currentSortOrder === "asc"
+            ? '<i class="fas fa-arrow-up"></i>'
+            : ($currentSortOrder === "desc"
+                ? '<i class="fas fa-arrow-down"></i>'
+                : "<i class='fas fa-minus'></i>");
+    }
+    return "<i class='fas fa-minus'></i>";
 }
 ?>
 <!DOCTYPE html>
@@ -47,6 +62,8 @@ function setBadge($status)
     <link rel="stylesheet" href="./css/admin-layout.css">
     <link rel="stylesheet" href="./css/admin-general.css">
     <link rel="stylesheet" href="./css/order-management.css">
+
+    <script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
 </head>
 
 <body>
@@ -90,23 +107,23 @@ function setBadge($status)
                     <table class="table table-striped table-bordered table-hover table-responsive" id="order-management__table">
                         <thead>
                             <tr>
-                                <th>
-                                    ID
+                                <th onclick="sortBy('id')">
+                                    ID <?php echo setSortBy('id') ?>
                                 </th>
-                                <th>
-                                    User Name
+                                <th onclick="sortBy('userName')">
+                                    User Name <?php echo setSortBy('userName') ?>
                                 </th>
-                                <th>
-                                    Total
+                                <th onclick="sortBy('total')">
+                                    Total <?php echo setSortBy('total') ?>
                                 </th>
-                                <th>
-                                    Status
+                                <th onclick="sortBy('status')">
+                                    Status <?php echo setSortBy('status') ?>
                                 </th>
-                                <th>
-                                    Payment Method
+                                <th onclick="sortBy('paymentMethod')">
+                                    Payment Method <?php echo setSortBy('paymentMethod') ?>
                                 </th>
-                                <th>
-                                    Created At
+                                <th onclick="sortBy('orderedDate')">
+                                    Created At <?php echo setSortBy('orderedDate') ?>
                                 </th>
                                 <th>Actions</th>
                             </tr>
@@ -114,20 +131,60 @@ function setBadge($status)
                         <tbody>
                             <?php
                             $orders = json_decode($dao->getAll(), true);
-                            $searchTerm = $_GET['q'] ?? "";
-                            $sortBy = $_GET['sortBy'] ?? 'id';
-                            $sortOrder = $_GET['sortOrder'] ?? 'asc';
-                            $sortOrder = strtolower($sortOrder) === 'asc' ? 'asc' : 'desc';
+                            $id = $_GET['id'] ?? "";
 
-                            $filteredSortedData = $controller->filterAndSortData($orders, $searchTerm, $sortBy, $sortOrder);
+                            if (!$orders) {
+                                http_response_code(404);
+                                echo "<tr><td colspan='7' class='text-center'>No order found</td></tr>";
+                            }
 
-                            $limit = $_GET['limit'] ?? 10;
+                            $searchTerm = $_GET["q"] ?? "";
+                            $searchTerm = trim($searchTerm); // Trim whitespace
+                            $searchTerm = htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); // Escape special characters
+
+                            $criteria = ["id", "userName", "total", "status", "orderedDate"];
+
+                            $sortBy = $_GET["sortBy"] ?? "id";
+                            $sortBy = in_array(strtolower($sortBy), $criteria) ? strtolower($sortBy) : "id"; // Default to 'id' if invalid
+
+                            $sortOrder = $_GET["sortOrder"] ?? "neu";
+                            $sortOrder = strtolower($sortOrder) === "asc" ? "asc" : (strtolower($sortOrder) === "desc" ? "desc" : "neu");
+
+                            if (isset($id) && !empty($id)) {
+                                $order = json_decode($dao->getById($id), true);
+                                $order ? $filteredSortedData = [$order] : $filteredSortedData = [];
+                            } else {
+                                $filteredSortedData = $controller->filterAndSortData(
+                                    $orders,
+                                    $searchTerm,
+                                    $sortBy,
+                                    $sortOrder,
+                                    $criteria
+                                );
+                            }
+
+                            $limit = $_GET["limit"] ?? 10; // Ensure limit is positive
+                            $limit = $limit && (int)$limit > 0 ? $limit : 10; // Default to 10 if not set or invalid
+
+                            $active = $_GET["page"] ?? 1; // Ensure active is an integer, default to 1
+                            $active = $active && (int)$active > 0 ? $active : 1; // Ensure active is positive
+
+                            $offset = ($active - 1) * $limit;
+
                             $total = count($filteredSortedData);
                             $totalPages = ceil($total / $limit);
-                            $active = $_GET['page'] ?? 1;
-                            $offset = ($active - 1) * $limit;
-                            $start = ($active - 1) * $limit;
-                            $end = min($start + $limit, $total);
+
+                            if ($total === 0) {
+                                $start = 0;
+                                $end = 0;
+                            } else {
+                                $start = ($active - 1) * $limit;
+                                $start = max($start, 0); // Ensure start is not negative
+
+                                $end = min($start + $limit, $total);
+                                $end = max($end, $start + 1); // Ensure end is positive
+                            }
+
                             $sortedData = array_slice($filteredSortedData, $offset, $limit);
 
                             $i = 1;
@@ -138,40 +195,41 @@ function setBadge($status)
                             // Display the filtered and sorted data
                             if (empty($filteredSortedData)) {
                                 echo "<tr><td colspan='7' class='text-center'>No records found</td></tr>";
-                            }
-                            foreach ($sortedData as $order) {
-                                echo "<tr>";
-                                echo "<td>" . htmlspecialchars($order['id']) . "</td>";
-                                echo "<td>" . htmlspecialchars($order['userName']) . "</td>";
-                                echo "<td>" . htmlspecialchars($order['total']) . "</td>";
-                                echo "<td>" . setBadge(htmlspecialchars($order['status'])) . "</td>";
+                            } else {
+                                foreach ($sortedData as $order) {
+                                    echo "<tr>";
+                                    echo "<td>" . htmlspecialchars($order["id"]) . "</td>";
+                                    echo "<td>" . htmlspecialchars($order["userName"]) . "</td>";
+                                    echo "<td>" . htmlspecialchars($order["total"]) . "</td>";
+                                    echo "<td>" . setBadge(htmlspecialchars($order["status"])) . "</td>";
 
-                                $payments = json_decode($controller->getOrderPaymentMethods($order['id']), true);
-                                if (empty($payments)) {
-                                    $paymentMethod = "N/A";
-                                } else {
-                                    foreach ($payments as $payment) {
-                                        if ($payment['paymentStatus'] == "Success") {
-                                            $paymentMethod = $payment['paymentMethod'];
-                                            break;
+                                    $payments = json_decode($dao->getOrderPaymentMethods($order["id"]), true);
+                                    if (empty($payments)) {
+                                        $paymentMethod = "N/A";
+                                    } else {
+                                        foreach ($payments as $payment) {
+                                            if ($payment["paymentStatus"] == "Success") {
+                                                $paymentMethod = $payment["paymentMethod"];
+                                                break;
+                                            }
                                         }
                                     }
+
+                                    echo "<td>" . htmlspecialchars($paymentMethod) . "</td>";
+                                    echo "<td>" . htmlspecialchars($order["orderedDate"]) . "</td>";
+
+                                    $id = htmlspecialchars($order["id"]);
+                                    echo "<td>
+                                            <button class='btn btn-outline-primary' data-bs-toggle='modal' data-bs-target='#order-details-modal' 
+                                                onclick='getById({$id})'>
+                                                <i class='fas fa-circle-info'></i>
+                                            </button>
+                                            <button class='btn btn-outline-danger' onclick='deleteOrder($id)'>
+                                                <i class='fas fa-trash'></i>
+                                            </button>
+                                        </td>";
+                                    echo "</tr>";
                                 }
-
-                                echo "<td>" . htmlspecialchars($paymentMethod) . "</td>";
-                                echo "<td>" . htmlspecialchars($order['orderedDate']) . "</td>";
-
-                                $id = htmlspecialchars($order['id']);
-                                echo "<td>
-                                        <button class='btn btn-outline-primary' data-id='{$id}' data-bs-toggle='modal' data-bs-target='#order-details-modal' 
-                                            onclick='getById({$id})'>
-                                            <i class='fas fa-circle-info'></i>
-                                        </button>
-                                        <button class='btn btn-outline-danger' onclick='deleteOrder($id)'>
-                                            <i class='fas fa-trash'></i>
-                                        </button>
-                                    </td>";
-                                echo "</tr>";
                             }
                             ?>
                         </tbody>
@@ -285,8 +343,6 @@ function setBadge($status)
     </div>
 </body>
 
-<script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
-
 <script lang="javascript">
     $(document).ready(() => {
         createSidebarElements();
@@ -301,49 +357,34 @@ function setBadge($status)
 
     function searchOrder(event) {
         event.preventDefault();
-        const searchValue = $('#order-management__search').val();
+        const searchValue = $("#order-management__search").val();
         const url = `./order-management.php?q=${searchValue}`;
 
         // Redirect to the search URL
         window.location.href = url;
     }
 
-    function sortBy(column) {
-        const currentUrl = new URL(window.location.href);
-        const currentSortBy = currentUrl.searchParams.get('sortBy') || 'id';
-        const currentSortOrder = currentUrl.searchParams.get('sortOrder') || 'asc';
-
-        let newSortOrder = 'asc';
-        if (currentSortBy === column && currentSortOrder === 'asc') {
-            newSortOrder = 'desc';
-        }
-
-        currentUrl.searchParams.set('sortBy', column);
-        currentUrl.searchParams.set('sortOrder', newSortOrder);
-        window.location.href = currentUrl.toString();
-    }
-
     function getById(id) {
         $.ajax({
-            type: 'GET',
+            type: "GET",
             url: `./api/orders/get-by-id.php?id=${id}`,
             dataType: "json"
         }).done((response, textStatus, jqXHR) => {
             if (jqXHR.status === 200) {
                 const order = response.order;
                 console.log(order);
-                $('#order-id').text(order.id || 0);
-                $('#order-details__name').text(order.userName || "N/A");
-                $('#order-details__ordered-date').text(order.orderedDate || "N/A");
-                $('#order-details__total').text(order.total || "N/A");
-                $('#order-details__status').html(order.status || "N/A");
+                $("#order-id").text(order.id || 0);
+                $("#order-details__name").text(order.userName || "N/A");
+                $("#order-details__ordered-date").text(order.orderedDate || "N/A");
+                $("#order-details__total").text(order.total || "N/A");
+                $("#order-details__status").html(order.status || "N/A");
 
                 const successPayment = (order.payment || []).find(p => p.paymentStatus === "Success");
-                $('#order-details__payment-method').text(successPayment ? successPayment.paymentMethod : "N/A");
-                $('#order-details__shipping-address').text(order.shippingAddress || "N/A");
+                $("#order-details__payment-method").text(successPayment ? successPayment.paymentMethod : "N/A");
+                $("#order-details__shipping-address").text(order.shippingAddress || "N/A");
 
                 // Populate order items
-                const itemsBody = $('#order-items').empty();
+                const itemsBody = $("#order-items").empty();
                 (order.products || []).forEach(item => {
                     itemsBody.append(`
                         <tr>
@@ -356,7 +397,7 @@ function setBadge($status)
                 });
 
                 // Populate payment history
-                const paymentsBody = $('#order-payments').empty();
+                const paymentsBody = $("#order-payments").empty();
                 (order.payment || []).forEach(payment => {
                     paymentsBody.append(`
                         <tr>
@@ -369,6 +410,12 @@ function setBadge($status)
             }
         }).fail((e) => {
             const error = e.responseJSON || JSON.parse(e.responseText);
+
+            if (e.status === 500) {
+                toastr.error(error.error, "Error", toastrOptions);
+                console.error("Internal Server Error:", error);
+                return;
+            }
             console.error(error.message);
             toastr.error(error.message, "Error");
         });
@@ -376,17 +423,17 @@ function setBadge($status)
 
     function deleteOrder(id) {
         Swal.fire({
-            title: 'Delete Order',
+            title: "Delete Order",
             text: "Are you sure want to delete this order?",
-            icon: 'warning',
+            icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, delete!'
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Yes, delete!"
         }).then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
-                    type: 'DELETE',
+                    type: "DELETE",
                     url: `./api/orders/delete.php?id=${id}`,
                     processData: false,
                     contentType: "application/json",
@@ -396,10 +443,17 @@ function setBadge($status)
                         toastr.success(response.message, "Success");
                         setTimeout(() => {
                             location.reload();
-                        }, 3000);
+                        }, 1000);
                     }
                 }).fail((e) => {
                     const error = e.responseJSON || JSON.parse(e.responseText);
+
+                    if (e.status === 500) {
+                        toastr.error(error.error.message, "Error 500", toastrOptions);
+                        console.error("Internal Server Error:", error);
+                        return;
+                    }
+
                     console.error(error.message);
                     toastr.error(error.message, "Error");
                 });

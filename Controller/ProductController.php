@@ -2,10 +2,12 @@
 
 namespace Src\Controller;
 
+require_once __DIR__ . "/Controller.php";
+
 use Src\DAO\ProductDAO;
 use Src\Utils\JwtVerify;
 
-class ProductController
+class ProductController extends Controller
 {
     public function __construct(private ProductDAO $dao) {}
 
@@ -182,38 +184,6 @@ class ProductController
             "message" => "The product with id $id is deleted successfully.",
             "rows" => $rows
         ]);
-    }
-
-    public function filterAndSortData(array $data, string $searchTerm, string $sortBy, string $sortOrder): array
-    {
-        // Filter data based on search term
-        if (!empty($searchTerm)) {
-            $data = array_filter(
-                $data,
-                fn($item) =>    
-                stripos($item['id'], $searchTerm) !== false ||
-                    stripos($item['name'], $searchTerm) !== false ||
-                    stripos($item['category'], $searchTerm) !== false ||
-                    stripos($item['brand'], $searchTerm) !== false ||
-                    stripos($item['price'], $searchTerm) !== false ||
-                    stripos($item['stock_quantity'], $searchTerm) !== false ||
-                    stripos($item['sold'], $searchTerm) !== false ||
-                    stripos($item['create_at'], $searchTerm) !== false ||
-                    stripos($item['update_at'], $searchTerm) !== false ||
-                    stripos($item['status'] === 0 ? "Inactive" : "Active", $searchTerm) !== false
-            );
-        }
-
-        // Sort data based on sortBy and sortOrder
-        usort($data, function ($a, $b) use ($sortBy, $sortOrder) {
-            if ($sortOrder === 'asc') {
-                return $a[$sortBy] <=> $b[$sortBy];
-            } else {
-                return $b[$sortBy] <=> $a[$sortBy];
-            }
-        });
-
-        return array_values($data);
     }
 
     public function get_validation_errors(array $data): array
