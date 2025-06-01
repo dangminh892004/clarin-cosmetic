@@ -34,6 +34,21 @@ function setBadge($status)
             return '<span class="badge bg-secondary text-white">Unknown</span>';
     }
 }
+
+function setSortBy($column)
+{
+    $currentSortBy = $_GET["sortBy"] ?? "id";
+    $currentSortOrder = $_GET["sortOrder"] ?? "neu";
+
+    if ($currentSortBy === $column) {
+        return $currentSortOrder === "asc"
+            ? '<i class="fas fa-arrow-up"></i>'
+            : ($currentSortOrder === "desc"
+                ? '<i class="fas fa-arrow-down"></i>'
+                : "<i class='fas fa-minus'></i>");
+    }
+    return "<i class='fas fa-minus'></i>";
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

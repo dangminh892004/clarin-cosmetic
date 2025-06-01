@@ -5,6 +5,7 @@ namespace Src\DAO;
 require_once dirname(__DIR__) . "/Utils/functions.php";
 require_once dirname(__DIR__) . "/Entity/Category.php";
 require_once dirname(__DIR__) . "/Utils/ErrorHandler.php";
+require_once __DIR__ . "/BrandCategoryDAO.php";
 
 use mysqli;
 use mysqli_result;
@@ -13,15 +14,11 @@ use mysqli_stmt;
 use Src\Entity\Category;
 use Src\Utils\ErrorHandler;
 
-class CategoryDAO
+class CategoryDAO extends BrandCategoryDAO
 {
-    private mysqli $connection;
-    private mysqli_stmt $prepared_statement;
-    private mysqli_result $result_set;
-
     public function __construct($database)
     {
-        $this->connection = $database;
+        parent::__construct($database);
     }
 
     public function getAll()
