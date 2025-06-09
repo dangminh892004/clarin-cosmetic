@@ -209,7 +209,7 @@ function setSortBy($column)
                             }
 
                             // Display the filtered and sorted data
-                            if (empty($filteredSortedData)) {
+                            if (empty($filteredSortedData) || (isset($filteredSortedData[0]) && $filteredSortedData[0] === 404)) {
                                 echo "<tr><td colspan='12' class='text-center'>No records found</td></tr>";
                             } else {
                                 foreach ($sortedData as $product) {
@@ -379,13 +379,11 @@ function setSortBy($column)
 
             const product = <?php echo json_encode($products); ?>.find(product => product.id == productId);
 
-            let img = JSON.parse(product.image_url || "[]")
+            let img = JSON.parse(product.imageUrl || "[]")
                 .map((img) => img.trim())
                 .filter(Boolean) // Filter out empty strings
                 .join("\n");
-            product.image_url = img;
-
-            console.log(product);
+            product.imageUrl = img;
 
             if (product) {
                 $('#product-id').val(product.id);

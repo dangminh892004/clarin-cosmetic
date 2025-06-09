@@ -1,3 +1,4 @@
+
 <header class="border-b bg-white admin__navigation-container user-select-none">
     <div class="admin__navigation-content">
         <div class="d-flex align-items-center gap-3">
@@ -14,7 +15,7 @@
                 <button class="btn btn-danger d-flex align-items-center gap-2 admin__user-toggle"
                     data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fas fa-circle-user"></i>
-                    <span>Freddy</span>
+                    <span><?php echo $_SESSION["user"] ?? "" ?></span>
                 </button>
                 <ul class="dropdown-menu">
                     <li>

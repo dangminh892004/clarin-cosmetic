@@ -550,6 +550,11 @@ $connection = $database->get_connection();
             if (jqXHR.status === 200) {
                 const data = JSON.parse(response.data);
 
+                if (data.code && data.code !== 200) {
+                    console.error("Error fetching orders:", data.message);
+                    return;
+                }
+
                 getThisMonthRevenue(data);
                 getRevenueByDate(data);
                 getRevenueByMonth(data);

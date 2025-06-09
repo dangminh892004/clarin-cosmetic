@@ -195,7 +195,7 @@ function setSortBy($column)
                                     }
 
                                     // Display the filtered and sorted data
-                                    if (empty($filteredSortedBrands)) {
+                                    if (empty($filteredSortedBrands) || (isset($filteredSortedData[0]) && $filteredSortedData[0] === 404)) {
                                         echo "<tr><td colspan='4' class='text-center'>No records found</td></tr>";
                                     } else {
                                         foreach ($sortedBrands as $brand) {
@@ -318,7 +318,7 @@ function setSortBy($column)
                                     }
 
                                     // Display the filtered and sorted data
-                                    if (empty($filteredSortedCategory)) {
+                                    if (empty($filteredSortedCategory) || (isset($filteredSortedData[0]) && $filteredSortedData[0] === 404)) {
                                         echo "<tr><td colspan='11' class='text-center'>No records found</td></tr>";
                                     } else {
                                         foreach ($sortedCategory as $category) {
@@ -551,7 +551,7 @@ function setSortBy($column)
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'DELETE',
-                    url: `./api/${type}s/delete.php?id=${id}`,
+                    url: `./api/${type === "brand" ? "brands": "categories"}/delete.php?id=${id}`,
                     dataType: "json"
                 }).done((response, textStatus, jqXHR) => {
                     console.log("Status:", jqXHR.status);

@@ -133,11 +133,6 @@ function setSortBy($column)
                             $orders = json_decode($dao->getAll(), true);
                             $id = $_GET['id'] ?? "";
 
-                            if (!$orders) {
-                                http_response_code(404);
-                                echo "<tr><td colspan='7' class='text-center'>No order found</td></tr>";
-                            }
-
                             $searchTerm = $_GET["q"] ?? "";
                             $searchTerm = trim($searchTerm); // Trim whitespace
                             $searchTerm = htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); // Escape special characters
@@ -193,16 +188,15 @@ function setSortBy($column)
                             }
 
                             // Display the filtered and sorted data
-                            if (empty($filteredSortedData)) {
+                            if (empty($filteredSortedData) || (isset($filteredSortedData[0]) && $filteredSortedData[0] === 404)) {
                                 echo "<tr><td colspan='7' class='text-center'>No records found</td></tr>";
                             } else {
                                 foreach ($sortedData as $order) {
                                     echo "<tr>";
-                                    echo "<td>" . htmlspecialchars($order["id"]) . "</td>";
+                                    echo "<td>" . htmlspecialchars($order['id']) . "</td>";
                                     echo "<td>" . htmlspecialchars($order["userName"]) . "</td>";
                                     echo "<td>" . htmlspecialchars($order["total"]) . "</td>";
                                     echo "<td>" . setBadge(htmlspecialchars($order["status"])) . "</td>";
-
                                     $payments = json_decode($dao->getOrderPaymentMethods($order["id"]), true);
                                     if (empty($payments)) {
                                         $paymentMethod = "N/A";
@@ -217,7 +211,6 @@ function setSortBy($column)
 
                                     echo "<td>" . htmlspecialchars($paymentMethod) . "</td>";
                                     echo "<td>" . htmlspecialchars($order["orderedDate"]) . "</td>";
-
                                     $id = htmlspecialchars($order["id"]);
                                     echo "<td>
                                             <button class='btn btn-outline-primary' data-bs-toggle='modal' data-bs-target='#order-details-modal' 

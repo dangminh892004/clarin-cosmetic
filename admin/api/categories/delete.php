@@ -1,15 +1,15 @@
 <?php
 
 require_once dirname(__DIR__, 3) . "/DAO/DatabaseConnector.php";
-require_once dirname(__DIR__, 3) . "/DAO/BrandDAO.php";
+require_once dirname(__DIR__, 3) . "/DAO/CategoryDAO.php";
 require_once dirname(__DIR__, 3) . "/utils/functions.php";
 
 use Src\DAO\DatabaseConnector;
-use Src\DAO\BrandDAO;
+use Src\DAO\CategoryDAO;
 
 $database = new DatabaseConnector();
 $connection = $database->get_connection();
-$dao = new BrandDAO($connection);
+$dao = new CategoryDAO($connection);
 
 $id = $_GET['id'] ?? null;
 

@@ -188,7 +188,7 @@ function setSortBy($column)
                             }
 
                             // Display the filtered and sorted data
-                            if (empty($filteredSortedData)) {
+                            if (empty($filteredSortedData) || (isset($filteredSortedData[0]) && $filteredSortedData[0] === 404)) {
                                 echo "<tr><td colspan='11' class='text-center'>No records found</td></tr>";
                             }
 

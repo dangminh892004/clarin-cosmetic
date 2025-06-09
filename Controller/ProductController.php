@@ -26,11 +26,6 @@ class ProductController extends Controller
         echo $this->dao->getTopSelling();
     }
 
-    public function getById($id)
-    {
-        echo $this->dao->getOne("id", $id);
-    }
-
     public function getByCategory(int $categoryId)
     {
         if (!isset($categoryId)) {

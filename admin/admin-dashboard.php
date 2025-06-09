@@ -154,6 +154,7 @@ session_start();
 
 <script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
 <script src="./js/admin-revenue.js" type="text/javascript" charset="UTF-8"></script>
+<script src="./js/toastr.js" type="text/javascript" charset="UTF-8"></script>
 
 <script lang="javascript">
     const currentYear = new Date().getFullYear();
@@ -173,6 +174,13 @@ session_start();
         }).done((response, textStatus, jqXHR) => {
             if (jqXHR.status === 200) {
                 const data = JSON.parse(response.data);
+
+                if (data.code && data.code !== 200) {
+                    console.error("Error fetching products:", data.message);
+                    toastr.error(data.message, "Error", toastrOptions);
+                    return;
+                }
+
                 $("#total_products").text(data.length);
 
                 const thisMonthProducts = data.filter(product => {
@@ -218,6 +226,12 @@ session_start();
         }).done((response, textStatus, jqXHR) => {
             if (jqXHR.status === 200) {
                 const data = JSON.parse(response.data);
+
+                if (data.code && data.code !== 200) {
+                    console.error("Error fetching orders:", data.message);
+                    toastr.error(data.message, "Error", toastrOptions);
+                    return;
+                }
 
                 getThisMonthRevenue(data);
                 getRevenueByDate(data);

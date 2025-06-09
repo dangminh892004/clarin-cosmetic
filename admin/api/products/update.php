@@ -1,18 +1,18 @@
 <?php
 
 require_once dirname(__DIR__, 3) . "/DAO/DatabaseConnector.php";
-require_once dirname(__DIR__, 3) . "/DAO/UserDAO.php";
-require_once dirname(__DIR__, 3) . "/Controller/UserController.php";
+require_once dirname(__DIR__, 3) . "/DAO/ProductDAO.php";
+require_once dirname(__DIR__, 3) . "/Controller/ProductController.php";
 require_once dirname(__DIR__, 3) . "/utils/functions.php";
 
-use Src\Controller\UserController;
+use Src\Controller\ProductController;
 use Src\DAO\DatabaseConnector;
-use Src\DAO\UserDAO;
+use Src\DAO\ProductDAO;
 
 $database = new DatabaseConnector();
 $connection = $database->get_connection();
-$dao = new UserDAO($connection);
-$controller = new UserController($dao);
+$dao = new ProductDAO($connection);
+$controller = new ProductController($dao);
 
 $id = $_GET['id'] ?? null;
 
@@ -47,7 +47,7 @@ if (!empty($errors)) {
     ]));
 }
 
-$product = json_decode($controller->getById($id), true);
+$product = json_decode($dao->getOne("id", $id), true);
 
 $rows = $dao->patch($product, $data);
 
