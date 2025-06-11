@@ -248,6 +248,9 @@ foreach ($_SESSION['cart'] as $item) {
                 <a href="javascript:void(0);" class="icon" onclick="openCartPopup()">
                     <i class="fas fa-shopping-cart"></i> Cart (<?= $total_quantity ?>)
                 </a>
+                <div class="visitor-counter">
+                    <?php include 'visitor_counter.php'; ?>
+                </div>
             </div>
             </div>
         </nav>

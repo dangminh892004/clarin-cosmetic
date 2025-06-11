@@ -505,3 +505,10 @@ body {
     font-family: "Gotham SSm book A", "Gotham SSm book B", Helvetica, Arial, sans-serif;
     outline: none;
 }
+
+.visitor-counter {
+    font-size: 16px;
+    color: #555;
+    text-align: center;
+    gap: 5px;
+}
