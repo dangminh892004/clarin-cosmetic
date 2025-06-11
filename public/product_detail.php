@@ -2,23 +2,29 @@
 session_start();
 include '../db.php';
 
+// Kiểm tra trạng thái đăng nhập
 $is_logged_in = isset($_SESSION['user_id']);
 $user_name = ($is_logged_in && isset($_SESSION['user_name'])) ? $_SESSION['user_name'] : '';
 $total_quantity = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'], 'qty')) : 0;
 
+// Lấy ID sản phẩm
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if ($id <= 0) die("Sản phẩm không tồn tại.");
 
+// Lấy thông tin sản phẩm
 $sql = "SELECT * FROM products WHERE id = ?";
 $stmt = $conn->prepare($sql);
+if (!$stmt) {
+    die("Lỗi truy vấn CSDL: " . $conn->error);
+}
 $stmt->bind_param("i", $id);
 $stmt->execute();
-$product = $stmt->get_result()->fetch_assoc();
+$result = $stmt->get_result();
+$product = $result->fetch_assoc();
 if (!$product) die("Sản phẩm không tồn tại.");
 ?>
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -167,40 +173,40 @@ if (!$product) die("Sản phẩm không tồn tại.");
                 width: 100%;
             }
         }
-    </style>
-</head>
+         .buy-now-btn {
+            background: #b30059;
+            color: #fff;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
 
+        .buy-now-btn:hover {
+            background: #d63384;}
+    </style>
+</head> <!-- ✅ FIX thiếu thẻ đóng <head> -->
 <body>
     <header>
-        <!-- Thanh điều hướng -->
         <nav class="navbar">
             <div class="container">
                 <div class="header-navbar">
                     <div class="header-navbartop__search">
-                        <img
-                            src="../images/search_icon.svg"
-                            alt="search"
-                            class="header-navbartop__search--searchicon" />
-                        <input
-                            type="text"
-                            placeholder="search"
-                            id="searchInput"
-                            class="header-navbartop__search--searchinput" />
+                        <img src="../images/search_icon.svg" alt="search" class="header-navbartop__search--searchicon" />
+                        <input type="text" placeholder="search" id="searchInput" class="header-navbartop__search--searchinput" />
                     </div>
                     <ul class="navbar-links">
                         <li><a href="index.php">Trang Chủ</a></li>
                         <li><a href="featured_products.php">Sản phẩm bán chạy</a></li>
                     </ul>
                 </div>
-
                 <a href="index.php" class="logo">
                     <img src="../images/logo.png" alt="Clarins Logo" class="logo-img">
                 </a>
                 <div class="navbar-icons">
                     <?php if ($is_logged_in): ?>
-                        <span class="user-greeting">
-                            Xin chào, <?= $user_name ?>!
-                        </span>
+                        <span class="user-greeting">Xin chào, <?= htmlspecialchars($user_name) ?>!</span>
                         <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
                     <?php else: ?>
                         <a href="../login.php" class="icon"><i class="fas fa-user"></i> Đăng nhập</a>
@@ -212,15 +218,27 @@ if (!$product) die("Sản phẩm không tồn tại.");
                 </div>
             </div>
         </nav>
-
-
     </header>
 
     <div class="product-detail-container">
         <div class="product-image">
-    <span class="best-seller">BEST SELLER</span>
-    <img src="../<?= htmlspecialchars($product['image_url']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
-</div>
+            <span class="best-seller">BEST SELLER</span>
+           <?php
+// Xử lý ảnh sản phẩm
+$image_raw = $product['image_url'];
+$image_array = json_decode($image_raw, true);
+if (json_last_error() === JSON_ERROR_NONE && is_array($image_array) && count($image_array) > 0) {
+    $imageSrc = $image_array[0];
+} else {
+    $imageSrc = $image_raw;
+}
+
+// Phân biệt ảnh URL hay ảnh trong thư mục /images
+$imageFullPath = (strpos($imageSrc, 'http') === 0) ? $imageSrc : '../images/' . $imageSrc;
+?>
+<img src="<?= htmlspecialchars($imageFullPath) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
+        </div>
+
         <div class="product-info">
             <div class="product-title"><?= htmlspecialchars($product['name']) ?></div>
             <div class="product-rating">
@@ -269,14 +287,19 @@ if (!$product) die("Sản phẩm không tồn tại.");
             </form>
         </div>
     </div>
+
     <script>
         function changeQty(delta) {
-            var qtyInput = document.getElementById('qty');
-            var qty = parseInt(qtyInput.value) || 1;
+            const qtyInput = document.getElementById('qty');
+            let qty = parseInt(qtyInput.value) || 1;
             qty = Math.max(1, qty + delta);
             qtyInput.value = qty;
         }
+
+        // Dummy function for cart popup
+        function openCartPopup() {
+            alert("Chức năng giỏ hàng sẽ hiển thị ở đây!");
+        }
     </script>
 </body>
-
 </html>

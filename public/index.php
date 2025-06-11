@@ -293,18 +293,19 @@ foreach ($_SESSION['cart'] as $item) {
         $name = htmlspecialchars($row['name']);
         $priceRaw = (float)$row['price'];
         $price = number_format($priceRaw, 0, ',', '.');
-        $image = htmlspecialchars($row['image_url']);
+        $image = $row['image_url'];
+        $imageArr = json_decode($image, true);
       ?>
       <div class="product-item">
-        <img src="<?= $image ?>" alt="<?= $name ?>" class="product-img">
-        <p class="product-name"><?= $name ?></p>
-        <p class="product-price"><?= $price ?> VNĐ</p>
-        <a href="product_detail.php?id=<?= $id ?>" class="view-detail-btn">Xem chi tiết</a>
+        <img src="<?= $imageArr[0] ?? "" ?>" alt="<?= $name ?>" class="product-img">
+        <p class="product-name"><?= $name ?? "" ?></p>
+        <p class="product-price"><?= $price ?? "0" ?> VNĐ</p>
+        <a href="product_detail.php?id=<?= $id ?? 0 ?>" class="view-detail-btn">Xem chi tiết</a>
         <form method="POST" action="index.php">
-          <input type="hidden" name="id" value="<?= $id ?>">
-          <input type="hidden" name="name" value="<?= $name ?>">
-          <input type="hidden" name="price" value="<?= $priceRaw ?>">
-          <input type="hidden" name="image" value="<?= $image ?>">
+          <input type="hidden" name="id" value="<?= $id ?? 0 ?>">
+          <input type="hidden" name="name" value="<?= $name ?? "" ?>">
+          <input type="hidden" name="price" value="<?= $priceRaw ?? 0 ?>">
+          <input type="hidden" name="image" value="<?= $image ?? "" ?>">
           <button type="submit" name="add_to_cart" class="buy-now-btn">Mua ngay</button>
         </form>
       </div>
