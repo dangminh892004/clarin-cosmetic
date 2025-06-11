@@ -197,8 +197,8 @@ if (!$product) die("Sản phẩm không tồn tại.");
                         <input type="text" placeholder="search" id="searchInput" class="header-navbartop__search--searchinput" />
                     </div>
                     <ul class="navbar-links">
-                        <li><a href="index.php">Trang Chủ</a></li>
-                        <li><a href="featured_products.php">Sản phẩm bán chạy</a></li>
+                        <li><a href="index.php">Home</a></li>
+                        <li><a href="featured_products.php">Best Seller</a></li>
                     </ul>
                 </div>
                 <a href="index.php" class="logo">
@@ -206,14 +206,14 @@ if (!$product) die("Sản phẩm không tồn tại.");
                 </a>
                 <div class="navbar-icons">
                     <?php if ($is_logged_in): ?>
-                        <span class="user-greeting">Xin chào, <?= htmlspecialchars($user_name) ?>!</span>
-                        <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+                        <span class="user-greeting">Hello, <?= htmlspecialchars($user_name) ?>!</span>
+                        <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Log Out</a>
                     <?php else: ?>
-                        <a href="../login.php" class="icon"><i class="fas fa-user"></i> Đăng nhập</a>
-                        <a href="../register.php" class="icon"><i class="fas fa-user-plus"></i> Đăng ký</a>
+                        <a href="../login.php" class="icon"><i class="fas fa-user"></i> Login</a>
+                        <a href="../register.php" class="icon"><i class="fas fa-user-plus"></i> Register</a>
                     <?php endif; ?>
                     <a href="javascript:void(0);" class="icon" onclick="openCartPopup()">
-                        <i class="fas fa-shopping-cart"></i> Giỏ hàng (<?= $total_quantity ?>)
+                        <i class="fas fa-shopping-cart"></i> Cart (<?= $total_quantity ?>)
                     </a>
                 </div>
             </div>
@@ -253,28 +253,28 @@ $imageFullPath = (strpos($imageSrc, 'http') === 0) ? $imageSrc : '../images/' . 
                 <div class="purchase-options">
                     <label>
                         <input type="radio" name="purchase_type" value="one_time" checked>
-                        Mua 1 lần
+                        Buy 1 time
                         <span style="margin-left:auto;"><?= number_format($product['price'], 0, ',', '.') ?> đ</span>
                     </label>
                     <label>
                         <input type="radio" name="purchase_type" value="subscription">
-                        Đăng ký (Subscription)
+                        Subscription
                         <span style="margin-left:auto;">
                             <?= number_format($product['price'] * 0.9, 0, ',', '.') ?> đ
-                            <span class="save-badge">Tiết kiệm 10%</span>
+                            <span class="save-badge">Save 10%</span>
                         </span>
                     </label>
                     <div class="subscription-benefits">
-                        • 10% off + miễn phí vận chuyển + 3 mẫu thử<br>
-                        • 100 điểm Club Clarins khi đăng ký<br>
-                        • Có thể chỉnh sửa, tạm dừng, hủy bất cứ lúc nào
+                        • 10% off + free shipping + 3 samples<br>
+                        • 100 Club Clarins points when you sign up<br>
+                        • Can be edited, paused, canceled at any time
                     </div>
                     <div style="margin-top:10px;">
-                        <label for="ship_interval">Giao hàng mỗi:</label>
+                        <label for="ship_interval">Delivery every:</label>
                         <select id="ship_interval" name="ship_interval" style="margin-left:10px;">
-                            <option value="1">1 tháng</option>
-                            <option value="2">2 tháng</option>
-                            <option value="3" selected>3 tháng (khuyên dùng)</option>
+                            <option value="1">1 month</option>
+                            <option value="2">2 month</option>
+                            <option value="3" selected>3 month (must try)</option>
                         </select>
                     </div>
                 </div>
@@ -283,7 +283,7 @@ $imageFullPath = (strpos($imageSrc, 'http') === 0) ? $imageSrc : '../images/' . 
                     <input type="number" name="qty" id="qty" class="qty-input" value="1" min="1">
                     <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
                 </div>
-                <button type="submit" class="buy-now-btn">Thêm vào giỏ hàng</button>
+                <button type="submit" class="buy-now-btn">Add to Cart</button>
             </form>
         </div>
     </div>

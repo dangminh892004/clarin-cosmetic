@@ -226,28 +226,27 @@ foreach ($_SESSION['cart'] as $item) {
                             class="header-navbartop__search--searchinput" />
                     </div>
                     <ul class="navbar-links">
-                        <li><a href="index.php">Trang Chủ</a></li>
-                        <li><a href="featured_products.php">Sản phẩm bán chạy</a></li>
+                        <li><a href="index.php">Home</a></li>
+                        <li><a href="featured_products.php">Best Seller</a></li>
                     </ul>
                 </div>
-
                 <a href="index.php" class="logo">
                     <img src="../images/logo.png" alt="Clarins Logo" class="logo-img">
                 </a>
                 <div class="navbar-icons">
                 <?php if ($is_logged_in): ?>
-                    <span class="user-greeting">Xin chào, <?= htmlspecialchars($user_name) ?>!</span>
-                    <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+                    <span class="user-greeting">Hello, <?= htmlspecialchars($user_name) ?>!</span>
+                    <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Log Out</a>
                 <?php else: ?>
                     <a href="javascript:void(0);" class="icon" onclick="openLoginPopup()">
-                        <i class="fas fa-user"></i> Đăng nhập
+                        <i class="fas fa-user"></i> Login
                     </a>
                     <a href="javascript:void(0);" class="icon" onclick="openRegisterPopup()">
-                        <i class="fas fa-user-plus"></i> Đăng ký
+                        <i class="fas fa-user-plus"></i> Register
                     </a>
                 <?php endif; ?>
                 <a href="javascript:void(0);" class="icon" onclick="openCartPopup()">
-                    <i class="fas fa-shopping-cart"></i> Giỏ hàng (<?= $total_quantity ?>)
+                    <i class="fas fa-shopping-cart"></i> Cart (<?= $total_quantity ?>)
                 </a>
             </div>
             </div>
@@ -300,18 +299,18 @@ foreach ($_SESSION['cart'] as $item) {
         <img src="<?= $imageArr[0] ?? "" ?>" alt="<?= $name ?>" class="product-img">
         <p class="product-name"><?= $name ?? "" ?></p>
         <p class="product-price"><?= $price ?? "0" ?> VNĐ</p>
-        <a href="product_detail.php?id=<?= $id ?? 0 ?>" class="view-detail-btn">Xem chi tiết</a>
+        <a href="product_detail.php?id=<?= $id ?? 0 ?>" class="view-detail-btn">More Details</Details></a>
         <form method="POST" action="index.php">
           <input type="hidden" name="id" value="<?= $id ?? 0 ?>">
           <input type="hidden" name="name" value="<?= $name ?? "" ?>">
           <input type="hidden" name="price" value="<?= $priceRaw ?? 0 ?>">
           <input type="hidden" name="image" value="<?= $image ?? "" ?>">
-          <button type="submit" name="add_to_cart" class="buy-now-btn">Mua ngay</button>
+          <button type="submit" name="add_to_cart" class="buy-now-btn">Buy Now</button>
         </form>
       </div>
       <?php endforeach; ?>
     <?php else: ?>
-      <p class="no-products">Chưa có sản phẩm nào</p>
+      <p class="no-products">No Products Yet</p>
     <?php endif; ?>
   </section> 
      
@@ -321,9 +320,9 @@ foreach ($_SESSION['cart'] as $item) {
             <h2 class="why-earthly-title">Why Earthly?</h2>
             <div class="why-earthly-content">
                 <div class="why-earthly-text">
-                    <p>shop 6,000+ wholesome skincare, organic products and beauty product curated just for 22+ middle to high income background womens.</p>
-                    <p>we offering beauty products and essential skincare items for women made from purely natural ingredients, taken from the earth’s crust.</p>
-                    <p>we are provide their customers with products made out of 100% natural ingredients with no side effects unlike their competitors.</p>
+                    <p>Shop 6,000+ wholesome skincare, organic products and beauty product curated just for 22+ middle to high income background womens.</p>
+                    <p>We offering beauty products and essential skincare items for women made from purely natural ingredients, taken from the earth’s crust.</p>
+                    <p>We are provide their customers with products made out of 100% natural ingredients with no side effects unlike their competitors.</p>
                 </div>
                 <div class="why-earthly-image">
                     <img src="../images/good-skin-club.png" alt="Good Skin Club">
@@ -390,6 +389,7 @@ foreach ($_SESSION['cart'] as $item) {
             </div>
 
             <p class="text-center text-muted">&copy; 2025 Clarins USA. All rights reserved.</p>
+            <?php include 'ticker.php'; ?>
         </div>
     </footer>
 

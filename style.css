@@ -23,16 +23,36 @@ body {
     background-color: #fff;
     border-bottom: 1px solid #ccc;
     padding: 10px 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
 }
 
+.navbar .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+/* Logo */
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.logo-img {
+    height: 60px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* Navbar Links */
 .navbar-links {
     list-style: none;
     display: flex;
     gap: 30px;
+    margin: 0;
+    padding: 0;
 }
 
 .navbar-links a {
@@ -40,31 +60,57 @@ body {
     color: #222;
     font-weight: bold;
     font-size: 18px;
+    transition: color 0.3s ease;
 }
 
-.logo {
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.navbar-links a:hover {
+    color: #c00; /* đỏ Clarins */
 }
 
-.logo-img {
-    height: 60px;
-}
-
+/* Navbar Icons */
 .navbar-icons {
     display: flex;
-    gap: 25px;
+    gap: 20px;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .navbar-icons .icon {
     color: #555;
     text-decoration: none;
-    font-size: 18px;
-    margin-left: 10px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.3s ease;
 }
+
+.navbar-icons .icon:hover {
+    color: #c00;
+}
+
+/* Tùy chọn phần tìm kiếm (nếu có) */
+.header-navbartop__search {
+    display: flex;
+    align-items: center;
+    background-color: #f5f5f5;
+    padding: 5px 10px;
+    border-radius: 20px;
+    margin-right: 30px;
+}
+
+.header-navbartop__search--searchicon {
+    height: 16px;
+    margin-right: 8px;
+}
+
+.header-navbartop__search--searchinput {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+}
+
 
 /* ====================== Banner ====================== */
 .banner-container img {
@@ -403,6 +449,7 @@ body {
     justify-content: center;
     align-items: center;
     gap: 89px;
+    
 }
 
 .footer .row {
@@ -422,6 +469,11 @@ body {
     display: inline-block;
     text-align: center;
     min-width: 120px;
+}
+.footer .list-unstyled li a {
+    text-decoration: none;
+    color: #141516;
+    font-weight: 500;
 }
 
 /* ====================== Search Bar ====================== */

@@ -28,40 +28,53 @@ if ($result && $result->num_rows > 0) {
 </head>
 <body>
 <header>
+    <!-- Thanh điều hướng -->
     <nav class="navbar">
-        <div class="container">
-            <div class="header-navbar">
-                <div class="header-navbartop__search">
-                    <img src="../images/search_icon.svg" alt="search" class="header-navbartop__search--searchicon" />
-                    <input type="text" placeholder="search" id="searchInput" class="header-navbartop__search--searchinput" />
+            <div class="container">
+                <div class="header-navbar">
+                    <div class="header-navbartop__search">
+                        <img
+                            src="../images/search_icon.svg"
+                            alt="search"
+                            class="header-navbartop__search--searchicon" />
+                        <input
+                            type="text"
+                            placeholder="search"
+                            id="searchInput"
+                            class="header-navbartop__search--searchinput" />
+                    </div>
+                    <ul class="navbar-links">
+                        <li><a href="index.php">Home</a></li>
+                        <li><a href="featured_products.php">Best Seller</a></li>
+                    </ul>
                 </div>
-                <ul class="navbar-links">
-                    <li><a href="index.php">Trang Chủ</a></li>
-                    <li><a href="featured_products.php">Sản phẩm bán chạy</a></li>
-                </ul>
-            </div>
-            <a href="index.php" class="logo">
-                <img src="../images/logo.png" alt="Clarins Logo" class="logo-img">
-            </a>
-            <div class="navbar-icons">
+
+                <a href="index.php" class="logo">
+                    <img src="../images/logo.png" alt="Clarins Logo" class="logo-img">
+                </a>
+                <div class="navbar-icons">
                 <?php if ($is_logged_in): ?>
-                    <span class="user-greeting">Xin chào, <?= htmlspecialchars($user_name) ?>!</span>
-                    <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+                    <span class="user-greeting">Hello, <?= htmlspecialchars($user_name) ?>!</span>
+                    <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Log Out</a>
                 <?php else: ?>
-                    <a href="../login.php" class="icon"><i class="fas fa-user"></i> Đăng nhập</a>
-                    <a href="../register.php" class="icon"><i class="fas fa-user-plus"></i> Đăng ký</a>
+                    <a href="javascript:void(0);" class="icon" onclick="openLoginPopup()">
+                        <i class="fas fa-user"></i> Login
+                    </a>
+                    <a href="javascript:void(0);" class="icon" onclick="openRegisterPopup()">
+                        <i class="fas fa-user-plus"></i> Register
+                    </a>
                 <?php endif; ?>
                 <a href="javascript:void(0);" class="icon" onclick="openCartPopup()">
-                    <i class="fas fa-shopping-cart"></i> Giỏ hàng (<?= $total_quantity ?>)
+                    <i class="fas fa-shopping-cart"></i> Cart (<?= $total_quantity ?>)
                 </a>
             </div>
-        </div>
-    </nav>
+            </div>
+        </nav>
 </header>
 
 <main>
+    <h2 class="section-title">Best Seller</h2>
     <section class="featured-products">
-        <h2 class="section-title">Sản phẩm bán chạy</h2>
         <div class="product-list">
             <?php if (!empty($product_list)): ?>
                 <?php foreach ($product_list as $row):
@@ -85,18 +98,18 @@ if ($result && $result->num_rows > 0) {
                         <img src="<?= htmlspecialchars($imageFullPath) ?>" alt="Ảnh sản phẩm <?= $name ?>" class="product-img">
                         <p class="product-name"><?= $name ?></p>
                         <p class="product-price"><?= $price ?> đ</p>
-                        <a href="product_detail.php?id=<?= $id ?>" class="view-detail-btn">Xem chi tiết</a>
+                        <a href="product_detail.php?id=<?= $id ?>" class="view-detail-btn">More Details</a>
                         <form method="POST" action="cart.php">
                             <input type="hidden" name="id" value="<?= $id ?>">
                             <input type="hidden" name="name" value="<?= $name ?>">
                             <input type="hidden" name="price" value="<?= (float)$row['price'] ?>">
                             <input type="hidden" name="image" value="<?= htmlspecialchars($imageSrc) ?>">
-                            <button type="submit" name="add_to_cart" class="buy-now-btn">Mua ngay</button>
+                            <button type="submit" name="add_to_cart" class="buy-now-btn">Buy Now</button>
                         </form>
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>
-                <p>Không có sản phẩm bán chạy nào.</p>
+                <p>There are no best selling products.</p>
             <?php endif; ?>
         </div>
     </section>
