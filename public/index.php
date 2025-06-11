@@ -2,17 +2,107 @@
 session_start();
 $conn = new mysqli("localhost", "root", "", "clarins_cosmetics");
 $conn->set_charset("utf8");
-
-require_once dirname(__DIR__) . '/DAO/UserDAO.php';
+require_once __DIR__ . '/../DAO/UserDAO.php';
 use Src\DAO\UserDAO;
 
 if ($conn->connect_error) {
     die("Kết nối thất bại: " . $conn->connect_error);
 }
 
-// Xử lý đăng nhập
+// Khởi tạo giỏ hàng nếu chưa có
+if (!isset($_SESSION['cart'])) {
+    $_SESSION['cart'] = [];
+}
+
+// Xử lý thêm sản phẩm vào giỏ
+if (isset($_POST['add_to_cart'])) {
+    $id = intval($_POST['id']);
+    $stmt = $conn->prepare("SELECT id, name, price, image_url, stock_quantity FROM products WHERE id = ? AND status = 1");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    if ($row = $result->fetch_assoc()) {
+        $product_id = $row['id'];
+        $found = false;
+
+        foreach ($_SESSION['cart'] as &$item) {
+            if ($item['id'] == $product_id) {
+                if ($item['quantity'] < $row['stock_quantity']) {
+                    $item['quantity']++;
+                }
+                $found = true;
+                break;
+            }
+        }
+        unset($item); // rất quan trọng sau foreach dùng reference
+
+        if (!$found) {
+            $_SESSION['cart'][] = [
+                'id' => $row['id'],
+                'name' => $row['name'],
+                'price' => $row['price'],
+                'image' => $row['image_url'],
+                'quantity' => 1
+            ];
+        }
+
+        header("Location: index.php");
+        exit();
+    } else {
+        echo "<script>alert('Sản phẩm không tồn tại hoặc ngừng kinh doanh!'); window.location.href='index.php';</script>";
+        exit();
+    }
+
+    $stmt->close();
+}
+
+// Xoá sản phẩm khỏi giỏ
+if (isset($_GET['remove'])) {
+    $index = intval($_GET['remove']);
+    if (isset($_SESSION['cart'][$index])) {
+        unset($_SESSION['cart'][$index]);
+        $_SESSION['cart'] = array_values($_SESSION['cart']); // Reindex lại chỉ số
+    }
+    header("Location: index.php");
+    exit();
+}
+
+// Cập nhật số lượng sản phẩm trong giỏ
+if (isset($_POST['update_quantity'])) {
+    $index = intval($_POST['index']);
+    $quantity = max(1, intval($_POST['quantity']));
+
+    if (isset($_SESSION['cart'][$index])) {
+        $product_id = $_SESSION['cart'][$index]['id'];
+
+        $stmt = $conn->prepare("SELECT stock_quantity FROM products WHERE id = ?");
+        $stmt->bind_param("i", $product_id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        if ($row = $result->fetch_assoc()) {
+            $_SESSION['cart'][$index]['quantity'] = min($quantity, $row['stock_quantity']);
+        }
+
+        $stmt->close();
+    }
+
+    // Trả về HTML mới cho popup
+    include 'cart_content.php';
+    exit();
+}
+
+// Tính tổng tiền giỏ hàng
+$total_price = 0;
+foreach ($_SESSION['cart'] as $item) {
+    $total_price += $item['price'] * $item['quantity'];
+}
+
+
+// --- Xử lý đăng nhập ---
 if (isset($_POST['login_submit'])) {
-    $email = $_POST['email'] ?? '';
+    $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
     $stmt = $conn->prepare("SELECT id, name, password, role FROM users WHERE email = ?");
@@ -29,14 +119,12 @@ if (isset($_POST['login_submit'])) {
             $_SESSION['role'] = $role;
 
             if ($role == 0) {
-                $_SESSION["user"] = $name;
-                $dao = new UserDAO($conn); // Anh thử đăng nhập lại xem, em out đây
-                $dao->updateLastLogin($id);
+                (new UserDAO($conn))->updateLastLogin($id);
                 header("Location: ../admin/admin-dashboard.php");
             } else {
                 header("Location: index.php");
             }
-            exit;
+            exit();
         } else {
             echo "<script>alert('Mật khẩu không đúng');</script>";
         }
@@ -46,18 +134,18 @@ if (isset($_POST['login_submit'])) {
     $stmt->close();
 }
 
-// Xử lý đăng ký
+// --- Xử lý đăng ký ---
 if (isset($_POST['register_submit'])) {
-    $name = $_POST['name'] ?? '';
+    $name = trim($_POST['name'] ?? '');
     $dob = $_POST['dob'] ?? '';
     $gender = $_POST['gender'] ?? '';
     $phone = $_POST['phone'] ?? '';
-    $email = $_POST['email'] ?? '';
+    $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
 
     if ($password !== $confirm_password) {
-        echo "<script>alert('Mật khẩu không khớp'); window.location.reload();</script>";
+        echo "<script>alert('Mật khẩu không khớp'); window.location.href='index.php';</script>";
         exit;
     }
 
@@ -67,57 +155,47 @@ if (isset($_POST['register_submit'])) {
     $stmt->store_result();
 
     if ($stmt->num_rows > 0) {
-        echo "<script>alert('Email đã tồn tại'); window.location.reload();</script>";
+        echo "<script>alert('Email đã tồn tại'); window.location.href='index.php';</script>";
     } else {
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-        $role = 1; // 1 = user
-        $status = 1;
-        $logged_in = 0;
-        $created_at = date('Y-m-d H:i:s');
-        $updated_at = date('Y-m-d H:i:s');
-
-        $insert = $conn->prepare("INSERT INTO users 
-    (name, dob, gender, phone, email, password, role, status, create_at, update_at, logged_in)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW(), ?)");
-        if (!$insert) {
-            die("Lỗi prepare(): " . $conn->error);
-        }
-
-        $insert->bind_param(
-            "ssssssiis",
-            $name,
-            $dob,
-            $gender,
-            $phone,
-            $email,
-            $hashed_password,
-            $role,
-            $status,
-            $logged_in
+        $insert = $conn->prepare(
+            "INSERT INTO users (name, dob, gender, phone, email, password, role, status, create_at, update_at, logged_in)
+            VALUES (?, ?, ?, ?, ?, ?, 1, 1, NOW(), NOW(), 0)"
         );
+        $insert->bind_param("ssssss", $name, $dob, $gender, $phone, $email, $hashed_password);
 
         if ($insert->execute()) {
             echo "<script>alert('Đăng ký thành công!'); window.location.href='index.php';</script>";
         } else {
-            echo "<script>alert('Lỗi khi đăng ký'); window.location.reload();</script>";
+            echo "<script>alert('Lỗi đăng ký');</script>";
         }
         $insert->close();
     }
-
     $stmt->close();
 }
 
+// --- Lấy danh sách sản phẩm mới nhất ---
+$product_list = [];
+$sql = "SELECT * FROM products ORDER BY id DESC LIMIT 12";
+if ($res = $conn->query($sql)) {
+    while ($row = $res->fetch_assoc()) {
+        $product_list[] = $row;
+    }
+    $res->free();
+}
+$conn->close();
+
+// Trạng thái đăng nhập
 $is_logged_in = isset($_SESSION['id']);
 $user_name = $_SESSION['name'] ?? '';
-$total_quantity = 0;
-if (isset($_SESSION['cart'])) {
-    foreach ($_SESSION['cart'] as $item) {
-        $total_quantity += $item['quantity'];
-    }
-}
 
-$conn->close();
+// Tổng số lượng sản phẩm
+$total_quantity = 0;
+foreach ($_SESSION['cart'] as $item) {
+    $total_quantity += $item['quantity'];
+}
 ?>
+
 
 
 <!DOCTYPE html>
@@ -207,53 +285,36 @@ $conn->close();
                 </div>
             </div>
         </section>
-
-        <!-- Sản phẩm -->
-        <section class="featured-products">
-            <!-- Vòng lặp PHP có thể thay thế các sản phẩm cố định dưới đây -->
-
-            <div class="product-item">
-                <img src="../images/body1.jpg" alt="Sản phẩm 1" class="product-img">
-                <p class="product-name">Sản phẩm 1</p>
-                <p class="product-price">500,000 VNĐ</p>
-                <a href="product_detail.php?id=1" class="view-detail-btn">Xem chi tiết</a>
-                <form method="POST" action="cart.php">
-                    <input type="hidden" name="id" value="1">
-                    <input type="hidden" name="name" value="Sản phẩm 1">
-                    <input type="hidden" name="price" value="500000">
-                    <input type="hidden" name="image" value="../images/body1.jpg">
-                    <button type="submit" name="add_to_cart" class="buy-now-btn">Mua ngay</button>
-                </form>
-            </div>
-
-            <div class="product-item">
-                <img src="../images/serum1.jpeg" alt="Sản phẩm 2" class="product-img">
-                <p class="product-name">Sản phẩm 2</p>
-                <p class="product-price">700,000 VNĐ</p>
-                <a href="product_detail.php?id=2" class="view-detail-btn">Xem chi tiết</a>
-                <form method="POST" action="cart.php">
-                    <input type="hidden" name="id" value="2">
-                    <input type="hidden" name="name" value="Sản phẩm 2">
-                    <input type="hidden" name="price" value="700000">
-                    <input type="hidden" name="image" value="../images/serum1.jpeg">
-                    <button type="submit" name="add_to_cart" class="buy-now-btn">Mua ngay</button>
-                </form>
-            </div>
-
-            <div class="product-item">
-                <img src="../images/uv.jpg" alt="Sản phẩm 3" class="product-img">
-                <p class="product-name">Sản phẩm 3</p>
-                <p class="product-price">700,000 VNĐ</p>
-                <a href="product_detail.php?id=3" class="view-detail-btn">Xem chi tiết</a>
-                <form method="POST" action="cart.php">
-                    <input type="hidden" name="id" value="3">
-                    <input type="hidden" name="name" value="Sản phẩm 3">
-                    <input type="hidden" name="price" value="700000">
-                    <input type="hidden" name="image" value="../images/uv.jpg">
-                    <button type="submit" name="add_to_cart" class="buy-now-btn">Mua ngay</button>
-                </form>
-            </div>
-        </section>
+       <!-- Sản phẩm nổi bật -->
+  <section class="featured-products">
+    <?php if (!empty($product_list)): ?>
+      <?php foreach ($product_list as $row):
+        $id = (int)$row['id'];
+        $name = htmlspecialchars($row['name']);
+        $priceRaw = (float)$row['price'];
+        $price = number_format($priceRaw, 0, ',', '.');
+        $image = htmlspecialchars($row['image_url']);
+      ?>
+      <div class="product-item">
+        <img src="<?= $image ?>" alt="<?= $name ?>" class="product-img">
+        <p class="product-name"><?= $name ?></p>
+        <p class="product-price"><?= $price ?> VNĐ</p>
+        <a href="product_detail.php?id=<?= $id ?>" class="view-detail-btn">Xem chi tiết</a>
+        <form method="POST" action="index.php">
+          <input type="hidden" name="id" value="<?= $id ?>">
+          <input type="hidden" name="name" value="<?= $name ?>">
+          <input type="hidden" name="price" value="<?= $priceRaw ?>">
+          <input type="hidden" name="image" value="<?= $image ?>">
+          <button type="submit" name="add_to_cart" class="buy-now-btn">Mua ngay</button>
+        </form>
+      </div>
+      <?php endforeach; ?>
+    <?php else: ?>
+      <p class="no-products">Chưa có sản phẩm nào</p>
+    <?php endif; ?>
+  </section> 
+     
+      
 
         <section class="why-earthly-section">
             <h2 class="why-earthly-title">Why Earthly?</h2>
@@ -334,36 +395,60 @@ $conn->close();
 
 
     <!-- Popup Cart -->
-    <div id="cartPopup" class="popup" style="display:none;">
-        <div class="popup-content" id="popupContent"></div>
-        <span class="close" onclick="closeCartPopup()">&times;</span>
-    </div>
+<div id="cartPopup" class="popup" style="display:none;">
+    <div class="popup-content" id="popupContent"></div>
+    <span class="close" onclick="closeCartPopup()">&times;</span>
+</div>
 
-    <!-- JS -->
-    <script>
-        // Mở popup
-        function openCartPopup() {
-            fetch('cart.php')
-                .then(response => response.text())
-                .then(html => {
-                    document.getElementById('popupContent').innerHTML = html;
-                    document.getElementById('cartPopup').style.display = 'flex';
-                });
+<!-- JavaScript -->
+<script>
+    // Mở popup giỏ hàng
+    function openCartPopup() {
+        fetch('cart_content.php')
+            .then(response => {
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.text();
+            })
+            .then(html => {
+                document.getElementById('popupContent').innerHTML = html;
+                document.getElementById('cartPopup').style.display = 'flex';
+            })
+            .catch(error => {
+                console.error('Lỗi tải giỏ hàng:', error);
+            });
+    }
+
+    // Đóng popup
+    function closeCartPopup() {
+        document.getElementById('cartPopup').style.display = 'none';
+    }
+
+    // Đóng khi click ra ngoài popup-content
+    window.addEventListener('click', function(event) {
+        const popup = document.getElementById('cartPopup');
+        const popupContent = document.getElementById('popupContent');
+        if (event.target === popup) {
+            closeCartPopup();
         }
+    });
 
-        // Đóng popup
-        function closeCartPopup() {
-            document.getElementById('cartPopup').style.display = 'none';
-        }
-
-        // Nếu click ra ngoài popup-content thì đóng popup
-        window.addEventListener('click', function(event) {
-            var popup = document.getElementById('cartPopup');
-            var popupContent = document.getElementById('popupContent');
-            if (event.target === popup) {
-                closeCartPopup();
-            }
+    // Cập nhật số lượng sản phẩm trong giỏ qua Ajax
+     function updateQuantity(index, quantity) {
+        fetch('index.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `update_quantity=1&index=${index}&quantity=${quantity}`
+        })
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('popupContent').innerHTML = html;
+        })
+        .catch(error => {
+            console.error('Lỗi cập nhật giỏ hàng:', error);
         });
+    }
 
         // Đăng nhập popup
         function openLoginPopup() {
@@ -579,4 +664,6 @@ $conn->close();
         </div>
 
     </div>
-</body>
+
+
+</div>

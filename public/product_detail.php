@@ -218,9 +218,9 @@ if (!$product) die("Sản phẩm không tồn tại.");
 
     <div class="product-detail-container">
         <div class="product-image">
-            <span class="best-seller">BEST SELLER</span>
-            <img src="../images/body1.jpg?= htmlspecialchars($product['image_url']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
-        </div>
+    <span class="best-seller">BEST SELLER</span>
+    <img src="../<?= htmlspecialchars($product['image_url']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
+</div>
         <div class="product-info">
             <div class="product-title"><?= htmlspecialchars($product['name']) ?></div>
             <div class="product-rating">

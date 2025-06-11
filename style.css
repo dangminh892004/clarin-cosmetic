@@ -1,21 +1,24 @@
-/* Reset đơn giản */
+/* ====================== Reset & Base ====================== */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
-body{
-    background-color: #fff0dd
+
+body {
+    background-color: #fff0dd;
+    font-family: Arial, sans-serif;
 }
 
-/* Container tổng thể */
+/* ====================== Container ====================== */
 .container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 10px 20px;
+    width: 100%;
 }
 
-/* Navbar */
+/* ====================== Navbar ====================== */
 .navbar {
     background-color: #fff;
     border-bottom: 1px solid #ccc;
@@ -24,14 +27,6 @@ body{
     justify-content: center;
     align-items: center;
     position: relative;
-}
-
-.container {
-    max-width: 1200px;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
 }
 
 .navbar-links {
@@ -71,6 +66,7 @@ body{
     margin-left: 10px;
 }
 
+/* ====================== Banner ====================== */
 .banner-container img {
     width: 100%;
     height: auto;
@@ -78,32 +74,7 @@ body{
     margin: 0 auto;
 }
 
-/* .banner {
-    max-width: 1200px;
-    height: 400px;
-    object-fit: cover;
-    object-position: center;
-    display: block;
-    margin: 0 auto 40px auto;
-} */
-
-/* .expertise-section {
-    text-align: center;
-    margin: 60px auto 0 auto;
-    max-width: 1400px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-.expertise-categories {
-    display: flex;
-    justify-content: center;
-    gap: 50px;
-    flex-wrap: wrap;
-    margin-top: 40px;
-    width: 100%;
-} */
-
+/* ====================== Expertise Section ====================== */
 .expertise-section .expertise-categories {
     display: flex;
     justify-content: center;
@@ -133,6 +104,7 @@ body{
     margin-right: auto;
 }
 
+/* ====================== Why Earthly Section ====================== */
 .why-earthly-section {
     max-width: 1100px;
     margin: 60px auto 0 auto;
@@ -161,7 +133,6 @@ body{
     color: #222;
     line-height: 1.7;
     max-width: 48%;
-    margin-top: 0;
     text-align: left;
 }
 
@@ -179,6 +150,7 @@ body{
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
+/* ====================== Instagram Section ====================== */
 .instagram-section {
     max-width: 1100px;
     margin: 60px auto 0 auto;
@@ -201,16 +173,15 @@ body{
 }
 
 .instagram-gallery img {
-    width: 100px;
-    height: 120px;
+    width: 150px;
+    height: 220px;
     object-fit: cover;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
     background: #fff;
 }
 
-
-/* Hero Section */
+/* ====================== Hero Section ====================== */
 .hero {
     background-size: cover;
     background-position: center;
@@ -228,19 +199,35 @@ body{
     font-size: 20px;
 }
 
-/* Các sản phẩm trong phần Featured */
+/* ====================== Featured Products ====================== */
+.section-title {
+    text-align: center;
+    color: #b30059;
+    font-size: 28px;
+    margin: 40px 0 20px;
+}
+
 .featured-products {
+    width: 100%;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 20px;
+    justify-content: center;
     margin-top: 40px;
 }
 
-.product-item {
-    width: 30%;
-    background-color: #fff;
+.product-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    max-width: 1200px;
+    width: 100%;
     padding: 20px;
+}
+
+.product-item {
+    width: 250px;
+    background-color: #fff;
+    padding: 18px 14px 22px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-radius: 17px;
     text-align: center;
@@ -248,7 +235,7 @@ body{
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 14px 22px 14px;
+    transition: 0.3s;
 }
 
 .product-item:hover {
@@ -274,104 +261,35 @@ body{
     color: #d63384;
     margin-bottom: 15px;
 }
-.expertise-link{
-    color:#212529
-}
-/* Nút Xem chi tiết */
-.view-detail-btn {
+
+.view-detail-btn,
+.buy-now-btn {
     display: inline-block;
-    background-color: #d63384;
-    color: #fff;
     padding: 10px 20px;
     text-decoration: none;
+    color: #fff;
     border-radius: 5px;
-    margin-right: 10px;
-    margin-bottom: 10px;
+    margin: 5px;
+}
+
+.view-detail-btn {
+    background-color: #d63384;
 }
 
 .view-detail-btn:hover {
     background-color: #c0256e;
 }
 
-/* Nút Mua ngay */
 .buy-now-btn {
-    display: inline-block;
     background-color: #28a745;
-    color: #fff;
-    padding: 10px 20px;
-    text-decoration: none;
-    border-radius: 5px;
-    margin-bottom: 10px;
 }
 
 .buy-now-btn:hover {
     background-color: #218838;
 }
 
-
-
-/* Style cho trang đăng nhập */
-.login-container {
-    width: 400px;
-    margin: 100px auto;
-    padding: 30px;
-    border: 1px solid #ccc;
-    background-color: #f9f9f9;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
-.login-container h2 {
-    text-align: center;
-    margin-bottom: 20px;
-    color: #333;
-}
-
-.form-group {
-    margin-bottom: 15px;
-}
-
-.form-group label {
-    font-weight: bold;
-    display: block;
-    margin-bottom: 5px;
-}
-
-.form-group input {
-    width: 100%;
-    padding: 10px;
-    box-sizing: border-box;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-}
-
-.btn-login {
-    width: 100%;
-    padding: 10px;
-    background-color: #ff3366;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-.btn-login:hover {
-    background-color: #cc0044;
-}
-
-.error-message {
-    color: red;
-    background-color: #ffe5e5;
-    padding: 10px;
-    margin-bottom: 15px;
-    border: 1px solid red;
-    border-radius: 5px;
-    text-align: center;
-}
-
-/* Style cho trang đăng ký */
+/* ====================== Login / Signup Form ====================== */
+.login-container,
 .signup-container {
     width: 400px;
     margin: 100px auto;
@@ -382,6 +300,7 @@ body{
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
+.login-container h2,
 .signup-container h2 {
     text-align: center;
     margin-bottom: 20px;
@@ -406,16 +325,28 @@ body{
     border-radius: 5px;
 }
 
+.btn-login,
 .btn-signup {
     width: 100%;
     padding: 10px;
-    background-color: #28a745;
-    color: #fff;
+    font-weight: bold;
     border: none;
     border-radius: 5px;
-    font-weight: bold;
+    color: #fff;
     cursor: pointer;
     transition: background-color 0.3s;
+}
+
+.btn-login {
+    background-color: #ff3366;
+}
+
+.btn-login:hover {
+    background-color: #cc0044;
+}
+
+.btn-signup {
+    background-color: #28a745;
 }
 
 .btn-signup:hover {
@@ -432,19 +363,15 @@ body{
     text-align: center;
 }
 
-/* Style footer */
-
+/* ====================== Footer ====================== */
 .footer {
     text-align: center;
     padding: 20px;
     background-color: #f09b9b;
     margin-top: 40px;
     font-size: 14px;
-    font-family: Arial, sans-serif;
     color: #212529;
 }
-
-
 
 .footer h6 {
     letter-spacing: 0.05em;
@@ -476,8 +403,6 @@ body{
     justify-content: center;
     align-items: center;
     gap: 89px;
-    padding-left: 0;
-    margin: 0 auto;
 }
 
 .footer .row {
@@ -499,39 +424,7 @@ body{
     min-width: 120px;
 }
 
-.instagram-gallery img {
-    width: 150px;     
-    height: 220px;
-    object-fit: cover;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
-    background: #fff;
-}
-
-.header-navbartop__search {
-    position: relative;
-    width: 600px;
-    height: 37px;
-    border: 2px solid var(--secondary-color);
-    border-radius: 18.5px;
-    display: flex;
-    align-items: center;
-}
-
-.header-navbartop__search:hover {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 5px var(--primary-color);
-    transition: all 0.2s ease-in-out;
-}
-
-.header-navbartop__search--searchicon {
-    position: absolute;
-    z-index: 1;
-    left: 20px;
-    color: var(--secondary-color);
-}
-
-
+/* ====================== Search Bar ====================== */
 .header-navbartop__search {
     position: relative;
     width: 375px;
@@ -540,30 +433,23 @@ body{
     margin-bottom: 9px;
 }
 
+.header-navbartop__search--searchicon {
+    position: absolute;
+    left: 20px;
+    z-index: 1;
+    color: #999;
+}
+
 .header-navbartop__search--searchinput {
-    width: 350px; 
-    padding-right: 17px;
-    padding-left: 16px;
+    width: 350px;
     height: 44px;
+    padding: 0 17px 0 40px;
     border: 1px solid #e9e3de;
     border-radius: 5px 0 5px 16px;
+    font-size: 14px;
+    line-height: 20px;
     color: #333;
     background-color: #fff;
     font-family: "Gotham SSm book A", "Gotham SSm book B", Helvetica, Arial, sans-serif;
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 400;
     outline: none;
-    box-sizing: border-box;
-}
-
-.header-navbartop__search--searchicon {
-    position: absolute;
-    left: 320px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 20px;
-    height: 20px;
-    pointer-events: none;
-    z-index: 2;
 }
