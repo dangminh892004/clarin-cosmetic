@@ -32,17 +32,6 @@ if ($result && $result->num_rows > 0) {
     <nav class="navbar">
             <div class="container">
                 <div class="header-navbar">
-                    <div class="header-navbartop__search">
-                        <img
-                            src="../images/search_icon.svg"
-                            alt="search"
-                            class="header-navbartop__search--searchicon" />
-                        <input
-                            type="text"
-                            placeholder="search"
-                            id="searchInput"
-                            class="header-navbartop__search--searchinput" />
-                    </div>
                     <ul class="navbar-links">
                         <li><a href="index.php">Home</a></li>
                         <li><a href="featured_products.php">Best Seller</a></li>

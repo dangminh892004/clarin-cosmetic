@@ -481,36 +481,7 @@ body {
     font-weight: 500;
 }
 
-/* ====================== Search Bar ====================== */
-.header-navbartop__search {
-    position: relative;
-    width: 375px;
-    display: flex;
-    align-items: center;
-    margin-bottom: 9px;
-}
-
-.header-navbartop__search--searchicon {
-    position: absolute;
-    left: 20px;
-    z-index: 1;
-    color: #999;
-}
-
-.header-navbartop__search--searchinput {
-    width: 350px;
-    height: 44px;
-    padding: 0 17px 0 40px;
-    border: 1px solid #e9e3de;
-    border-radius: 5px 0 5px 16px;
-    font-size: 14px;
-    line-height: 20px;
-    color: #333;
-    background-color: #fff;
-    font-family: "Gotham SSm book A", "Gotham SSm book B", Helvetica, Arial, sans-serif;
-    outline: none;
-}
-
+/* ====================== Visitor Counter ====================== */
 .visitor-counter {
     font-size: 16px;
     color: #555;

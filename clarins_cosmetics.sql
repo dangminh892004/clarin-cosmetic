@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th6 09, 2025 lúc 01:48 PM
+-- Thời gian đã tạo: Th6 12, 2025 lúc 07:57 PM
 -- Phiên bản máy phục vụ: 10.4.20-MariaDB
 -- Phiên bản PHP: 8.0.9
 
@@ -71,7 +71,10 @@ CREATE TABLE `categories` (
 --
 
 INSERT INTO `categories` (`id`, `name`, `status`) VALUES
-(1, 'Makeup', 1);
+(1, 'Makeup', 1),
+(3, 'Body', 1),
+(4, 'Face', 1),
+(5, 'Men', 1);
 
 -- --------------------------------------------------------
 
@@ -157,8 +160,10 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `name`, `brand_id`, `category_id`, `price`, `stock_quantity`, `description`, `image_url`, `sold`, `status`, `create_at`, `update_at`) VALUES
-(1, 'ABC', 1, 1, '50.00', 50, 'CDE', '[\"ABCDE\",\"https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/google_dich_fe70b7a262.jpg\"]', 50, 1, '2025-05-14 12:46:51', '2025-06-01 15:06:02'),
-(2, 'AAAA', 1, 1, '1212121.00', 2, 'a', '[\"sbsbs\"]', 0, 1, '2025-06-09 11:22:26', '2025-06-09 11:22:26');
+(1, 'UV PLUS Anti-Pollution Tinted Sunscreen SPF 50', 1, 4, '500.00', 50, 'Sunscreen', '[\"https://lh3.googleusercontent.com/T3p4XtWB9j3XoH358w1QTWS5bGWs7BfZxQa6JNROkM-dTnPicRT2WQRt-r_42swLP1RYvoAPKumRO7xk-6dGtFRbS7Oj79pt\"]', 50, 1, '2025-05-14 12:46:51', '2025-06-12 17:21:29'),
+(2, 'Double Serum Anti-Aging + Anti-Wrinkle Serum', 1, 1, '500.00', 50, 'Serum', '[\"https://lh3.googleusercontent.com/bouRd_IT85rlpQ91KiufZe8PpzK2a5hRTOVXr3nQsRUajvzgFkf9nbbD1E6TRR8U9NjXOqYuiPeamUDGdnopsVnfMENFHUn-=rw\"]', 0, 1, '2025-06-09 11:22:26', '2025-06-11 17:02:08'),
+(3, 'Hydrating Gentle Foaming Face Cleanser for Normal to Dry Skin', 1, 3, '500.00', 50, '0', '[\"https://www.clarinsusa.com/dw/image/v2/AAFS_PRD/on/demandware.static/-/Sites-clarins-master-products/default/dw5be83355/original/80104492_original_original_A.jpg?sw=1000&sh=1000\"]', 0, 1, '2025-06-11 17:01:20', '2025-06-12 17:22:00'),
+(4, 'ClarinsMen Wrinkle Smoothing + Firming Anti Aging Face Moisturizer', 1, 5, '500.00', 50, '0', '[\"https://www.clarinsusa.com/on/demandware.static/-/Sites-clarins-master-products/default/dwa01da6bf/original/80111826_original_original_1.jpg\"]', 0, 1, '2025-06-12 17:54:50', '2025-06-12 17:55:22');
 
 -- --------------------------------------------------------
 
@@ -306,7 +311,7 @@ ALTER TABLE `visitor`
 -- AUTO_INCREMENT cho bảng `brands`
 --
 ALTER TABLE `brands`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT cho bảng `cart_items`
@@ -318,7 +323,7 @@ ALTER TABLE `cart_items`
 -- AUTO_INCREMENT cho bảng `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT cho bảng `contact_us`
@@ -348,7 +353,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT cho bảng `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT cho bảng `reviews`

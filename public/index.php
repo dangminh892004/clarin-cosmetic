@@ -215,17 +215,6 @@ foreach ($_SESSION['cart'] as $item) {
     <nav class="navbar">
             <div class="container">
                 <div class="header-navbar">
-                    <div class="header-navbartop__search">
-                        <img
-                            src="../images/search_icon.svg"
-                            alt="search"
-                            class="header-navbartop__search--searchicon" />
-                        <input
-                            type="text"
-                            placeholder="search"
-                            id="searchInput"
-                            class="header-navbartop__search--searchinput" />
-                    </div>
                     <ul class="navbar-links">
                         <li><a href="index.php">Home</a></li>
                         <li><a href="featured_products.php">Best Seller</a></li>
@@ -359,7 +348,7 @@ foreach ($_SESSION['cart'] as $item) {
                     <h6 class="fw-bold">Customer Service</h6>
                     <ul class="list-unstyled">
                         <li><a href="index.php">Our Story</a></li>
-                        <li><a href="contact.php">Contact Us</a></li>
+                        <li><a href="contact_us.php">Contact Us</a></li>
                         <li><a href="track_order.php">Track My Order</a></li>
                         <li><a href="shipping_policy.php">Shipping Policy</a></li>
                     </ul>
