@@ -6,7 +6,7 @@
 }
 
 body {
-    background-color: #fff0dd;
+    background-color: #ffffff;
     font-family: Arial, sans-serif;
 }
 
@@ -110,7 +110,12 @@ body {
     outline: none;
     font-size: 14px;
 }
-
+.expertise-link {
+    color: #000 !important;
+    text-decoration: none;
+    font-weight: bold;
+    
+}
 
 /* ====================== Banner ====================== */
 .banner-container img {
@@ -512,3 +517,14 @@ body {
     text-align: center;
     gap: 5px;
 }
+
+/* Thêm vào style.css */
+.cart-item-img {
+    width: 80px;
+    height: auto;
+    max-height: 100px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-right: 10px;
+}
+

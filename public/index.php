@@ -174,6 +174,7 @@ if (isset($_POST['register_submit'])) {
     $stmt->close();
 }
 
+
 // --- Lấy danh sách sản phẩm mới nhất ---
 $product_list = [];
 $sql = "SELECT * FROM products ORDER BY id DESC LIMIT 12";
@@ -265,25 +266,25 @@ foreach ($_SESSION['cart'] as $item) {
             <h2 class="expertise-title">Your skin. Our expertise.</h2>
             <p class="expertise-desc">DISCOVER OUR PLANT-POWERED FORMULAS</p>
             <div class="expertise-categories">
-                <div class="expertise-item">
+                <<div class="expertise-item">
                     <img src="../images/face.png" alt="Face" class="expertise-img">
                     <div class="expertise-label">FACE</div>
-                    <a href="#" class="expertise-link">SHOP NOW</a>
+                    <a href="face_products.php" class="expertise-link">SHOP NOW</a>
                 </div>
                 <div class="expertise-item">
                     <img src="../images/makeup.png" alt="Makeup" class="expertise-img">
                     <div class="expertise-label">MAKEUP</div>
-                    <a href="#" class="expertise-link">SHOP NOW</a>
+                    <a href="makeup_products.php" class="expertise-link">SHOP NOW</a>
                 </div>
                 <div class="expertise-item">
                     <img src="../images/body.png" alt="Body" class="expertise-img">
                     <div class="expertise-label">BODY</div>
-                    <a href="#" class="expertise-link">SHOP NOW</a>
+                    <a href="body_products.php" class="expertise-link">SHOP NOW</a>
                 </div>
                 <div class="expertise-item">
                     <img src="../images/men.png" alt="Men" class="expertise-img">
                     <div class="expertise-label">MEN</div>
-                    <a href="#" class="expertise-link">SHOP NOW</a>
+                    <a href="men_products.php" class="expertise-link">SHOP NOW</a>
                 </div>
             </div>
         </section>
