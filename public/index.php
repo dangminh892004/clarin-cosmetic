@@ -349,7 +349,6 @@ foreach ($_SESSION['cart'] as $item) {
                     <ul class="list-unstyled">
                         <li><a href="index.php">Our Story</a></li>
                         <li><a href="contact_us.php">Contact Us</a></li>
-                        <li><a href="track_order.php">Track My Order</a></li>
                         <li><a href="shipping_policy.php">Shipping Policy</a></li>
                     </ul>
                 </div>

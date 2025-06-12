@@ -6,10 +6,10 @@ $user_name = $is_logged_in ? $_SESSION['user']['name'] : '';
 $total_quantity = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'], 'quantity')) : 0;
 ?>
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Liên hệ - Clarins</title>
+    <title>Contact - Clarins</title>
     <link rel="stylesheet" href="../style.css">
     <style>
         body { font-family: Arial, sans-serif; background: #fff; color: #222; }
@@ -24,7 +24,7 @@ $total_quantity = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['c
     </style>
 </head>
 <body>
-    <!-- Thanh điều hướng -->
+    <!-- Navigation Bar -->
     <nav class="navbar">
         <div class="container">
             <div class="header-navbar">
@@ -58,30 +58,30 @@ $total_quantity = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['c
         </div>
     </nav>
     <div class="container_g">
-        <h2>Liên hệ với chúng tôi</h2>
+        <h2>Contact Us</h2>
         <?php
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = htmlspecialchars($_POST['name'] ?? '');
             $email = htmlspecialchars($_POST['email'] ?? '');
             $message = htmlspecialchars($_POST['message'] ?? '');
             if ($name && $email && $message) {
-                echo '<div class="success-message">Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm nhất.</div>';
+                echo '<div class="success-message">Thank you for contacting us! We will get back to you soon.</div>';
             } else {
-                echo '<div class="success-message" style="color:red;">Vui lòng điền đầy đủ thông tin.</div>';
+                echo '<div class="success-message" style="color:red;">Please fill in all required fields.</div>';
             }
         }
         ?>
         <form method="POST" action="">
-            <label for="name">Họ và tên</label>
+            <label for="name">Full Name</label>
             <input type="text" id="name" name="name" required>
 
             <label for="email">Email</label>
             <input type="email" id="email" name="email" required>
 
-            <label for="message">Nội dung</label>
+            <label for="message">Message</label>
             <textarea id="message" name="message" rows="5" required></textarea>
 
-            <button type="submit">Gửi liên hệ</button>
+            <button type="submit">Send Message</button>
         </form>
     </div>
     <!-- Footer -->
@@ -132,4 +132,3 @@ $total_quantity = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['c
     </footer>
 </body>
 </html>
-

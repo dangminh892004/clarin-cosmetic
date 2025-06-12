@@ -10,7 +10,7 @@ $total_quantity = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['c
 
 <head>
     <meta charset="UTF-8">
-    <title>Chính sách vận chuyển - Clarins</title>
+    <title>Shipping Policy - Clarins</title>
     <link rel="stylesheet" href="../style.css">
     <style>
         body {
@@ -79,16 +79,16 @@ $total_quantity = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['c
         </div>
     </nav>
     <div class="container_m">
-        <h2>Chính sách vận chuyển</h2>
+        <h2>Shipping Policy</h2>
         <div class="shipping-policy">
             <ul>
-                <li><strong>Khu vực giao hàng:</strong> Giao hàng toàn quốc.</li>
-                <li><strong>Thời gian giao hàng:</strong> 2-5 ngày làm việc tùy khu vực.</li>
-                <li><strong>Phí vận chuyển:</strong> Miễn phí cho đơn hàng từ 1.000.000 VNĐ. Đơn hàng dưới mức này phí ship 30.000 VNĐ.</li>
-                <li><strong>Đổi/trả hàng:</strong> Được đổi trả trong 7 ngày nếu sản phẩm lỗi hoặc giao sai.</li>
-                <li><strong>Đối tác vận chuyển:</strong> Giao hàng nhanh, Viettel Post, J&T Express.</li>
+                <li><strong>Delivery Area:</strong> Nationwide Delivery.</li>
+                <li><strong>Delivery Time:</strong> 2-5 Working Days Depending on Area.</li>
+                <li><strong>Shipping Fee:</strong> Free Shipping For Orders over 1,000,000 VND. Orders under this amount have a shipping fee of 30,000 VND.</li>
+                <li><strong>Exchange/Return:</strong> Returns within 7 days if product is defective or delivered incorrectly.</li>
+                <li><strong>Shipping partners:</strong> Fast delivery, Viettel Post, J&T Express.</li>
             </ul>
-            <p>Mọi thắc mắc về vận chuyển, vui lòng liên hệ qua <a href="contact_us.php" style="text-decoration:none;">form liên hệ</a> hoặc hotline: <b>345 789/b>.</p>
+            <p>For any shipping inquiries <br> please contact us via <a href="contact_us.php" style="text-decoration:none;">Contact Form</a> or Hotline: <b>02432019085</b>.</p>
         </div>
     </div>
     <!-- Footer -->
