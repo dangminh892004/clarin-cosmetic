@@ -22,7 +22,7 @@ class DatabaseConnector
         $port = 3306;
         $db = "clarins_cosmetics";
         $user = "root";
-        $pass = "18772747";
+        $pass = "";
 
         // echo "Host: $host, Port: $port, DB: $db, User: $user, Pass: $pass\n";
 

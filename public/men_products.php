@@ -24,7 +24,7 @@ if ($category_id > 0) {
 }
 $conn->close();
 
-// Tính tổng sản phẩm trong giỏ
+// Calculate total products in cart
 $total_quantity = 0;
 if (isset($_SESSION['cart'])) {
     foreach ($_SESSION['cart'] as $item) {

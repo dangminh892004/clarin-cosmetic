@@ -184,7 +184,7 @@ function setSortBy($column)
 
                             $offset = ($active - 1) * $limit;
 
-                            $total = count($filteredSortedData);
+                            $total = !$filteredSortedData[0] === 404 ? count($filteredSortedData) : 0;
                             $totalPages = ceil($total / $limit);
 
                             if ($total === 0) {

@@ -323,13 +323,16 @@ class OrderDAO
             VALUES (?, ?, ?, NOW())
         SQL;
 
+        $paymentStatus = "pending";
+
         try {
             $this->prepared_statement = mysqli_prepare($this->connection, $sql);
             $this->prepared_statement->bind_param(
                 "iss",
                 $orderId,
                 $orderData['paymentMethod'],
-                $orderData['paymentStatus']
+                $paymentStatus
+                // $orderData['paymentStatus']
             );
             $this->prepared_statement->execute();
 

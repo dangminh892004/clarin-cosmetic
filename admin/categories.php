@@ -166,7 +166,7 @@ function setSortBy($column)
                                     $brandLimit = $_GET['limit'] ?? 10; // Ensure limit is positive
                                     $brandLimit = $brandLimit && (int)$brandLimit > 0 ? $brandLimit : 10; // Default to 10 if not set or invalid
 
-                                    $brandTotal = count($filteredSortedBrands);
+                                    $brandTotal = !$filteredSortedBrands[0] === 404 ? count($filteredSortedBrands) : 0;
                                     $brandTotalPages = ceil($brandTotal / $brandLimit);
 
                                     $brandActive = $_GET['page'] ?? 1;
@@ -295,7 +295,7 @@ function setSortBy($column)
 
                                     $categoryOffset = ($categoryActive - 1) * $categoryLimit;
 
-                                    $categoryTotal = count($filteredSortedCategory);
+                                    $categoryTotal = !$filteredSortedCategory[0] === 404 ? count($filteredSortedCategory) : 0;
                                     $categoryTotalPages = ceil($categoryTotal / $categoryLimit);
 
                                     if ($categoryTotal === 0) {

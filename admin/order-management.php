@@ -128,11 +128,6 @@ function setSortBy($column)
                             $orders = json_decode($dao->getAll(), true);
                             $id = $_GET['id'] ?? "";
 
-                            // if (isset($orders["code"]) && $orders["code"] === 404) {
-                            //     http_response_code(404);
-                            //     echo "<tr><td colspan='7' class='text-center'>No order found</td></tr>";
-                            // }
-
                             $searchTerm = $_GET["q"] ?? "";
                             $searchTerm = trim($searchTerm); // Trim whitespace
                             $searchTerm = htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); // Escape special characters
@@ -167,11 +162,11 @@ function setSortBy($column)
 
                             $offset = ($active - 1) * $limit;
 
-                            $total = count($filteredSortedData);
+                            $total = !$filteredSortedData[0] === 404 ? count($filteredSortedData) : 0;
                             $totalPages = ceil($total / $limit);
 
                             if ($total === 0) {
-                                $start = 0;
+                                $start = -1;
                                 $end = 0;
                             } else {
                                 $start = ($active - 1) * $limit;
@@ -189,9 +184,7 @@ function setSortBy($column)
                             }
 
                             // Display the filtered and sorted data
-                            if (empty($filteredSortedData) || (isset($sortedData[0]) && $sortedData[0] === 404)) {
-                                echo "<tr><td colspan='7' class='text-center'>No records found</td></tr>";
-                            } else {
+                            if (!empty($filteredSortedData) && !(isset($sortedData[0]) && $sortedData[0] === 404)) {
                                 foreach ($sortedData as $order) {
                                     echo "<tr>";
                                     echo "<td>" . htmlspecialchars($order["id"]) . "</td>";
@@ -199,10 +192,9 @@ function setSortBy($column)
                                     echo "<td>" . htmlspecialchars($order["total"]) . "</td>";
                                     echo "<td>" . setBadge(htmlspecialchars($order["status"])) . "</td>";
 
-                                    $payments = json_decode($dao->getOrderPaymentMethods($order["id"]), true);
-                                    if (empty($payments)) {
-                                        $paymentMethod = "N/A";
-                                    } else {
+                                   $payments = json_decode($dao->getOrderPaymentMethods($order["id"]), true);
+                                    $paymentMethod = "COD"; 
+                                    if (!empty($payments)) {
                                         foreach ($payments as $payment) {
                                             if ($payment["paymentStatus"] == "Success") {
                                                 $paymentMethod = $payment["paymentMethod"];
@@ -210,7 +202,6 @@ function setSortBy($column)
                                             }
                                         }
                                     }
-
                                     echo "<td>" . htmlspecialchars($paymentMethod) . "</td>";
                                     echo "<td>" . htmlspecialchars($order["orderedDate"]) . "</td>";
 
@@ -226,6 +217,8 @@ function setSortBy($column)
                                         </td>";
                                     echo "</tr>";
                                 }
+                            } else {
+                                echo "<tr><td colspan='7' class='text-center'>No orders found</td></tr>";
                             }
                             ?>
                         </tbody>
@@ -376,7 +369,7 @@ function setSortBy($column)
                 $("#order-details__status").html(order.status || "N/A");
 
                 const successPayment = (order.payment || []).find(p => p.paymentStatus === "Success");
-                $("#order-details__payment-method").text(successPayment ? successPayment.paymentMethod : "N/A");
+                $("#order-details__payment-method").text(successPayment ? successPayment.paymentMethod : "COD");
                 $("#order-details__shipping-address").text(order.shippingAddress || "N/A");
 
                 // Populate order items

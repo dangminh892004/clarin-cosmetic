@@ -3,18 +3,20 @@ session_start();
 $conn = new mysqli("localhost", "root", "", "clarins_cosmetics");
 $conn->set_charset("utf8");
 require_once __DIR__ . '/../DAO/UserDAO.php';
+
 use Src\DAO\UserDAO;
 
 if ($conn->connect_error) {
-    die("Kết nối thất bại: " . $conn->connect_error);
+    die("Connection failed: " . $conn->connect_error);
 }
 
-// Khởi tạo giỏ hàng nếu chưa có
+// Initialize shopping cart if not already there
+
 if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
-// Xử lý thêm sản phẩm vào giỏ
+// Process adding products to cart
 if (isset($_POST['add_to_cart'])) {
     $id = intval($_POST['id']);
     $stmt = $conn->prepare("SELECT id, name, price, image_url, stock_quantity FROM products WHERE id = ? AND status = 1");
@@ -35,7 +37,7 @@ if (isset($_POST['add_to_cart'])) {
                 break;
             }
         }
-        unset($item); // rất quan trọng sau foreach dùng reference
+        unset($item); // very important after foreach use reference
 
         if (!$found) {
             $_SESSION['cart'][] = [
@@ -50,25 +52,24 @@ if (isset($_POST['add_to_cart'])) {
         header("Location: index.php");
         exit();
     } else {
-        echo "<script>alert('Sản phẩm không tồn tại hoặc ngừng kinh doanh!'); window.location.href='index.php';</script>";
+        echo "<script>alert('Product does not exist or is discontinued!'); window.location.href='index.php';</script>";
         exit();
     }
 
     $stmt->close();
 }
 
-// Xoá sản phẩm khỏi giỏ
+// Remove product from cart
 if (isset($_GET['remove'])) {
     $index = intval($_GET['remove']);
     if (isset($_SESSION['cart'][$index])) {
         unset($_SESSION['cart'][$index]);
-        $_SESSION['cart'] = array_values($_SESSION['cart']); // Reindex lại chỉ số
+        $_SESSION['cart'] = array_values($_SESSION['cart']); // Reindex the index
     }
     header("Location: index.php");
     exit();
 }
-
-// Cập nhật số lượng sản phẩm trong giỏ
+// Update quantity of products in cart
 if (isset($_POST['update_quantity'])) {
     $index = intval($_POST['index']);
     $quantity = max(1, intval($_POST['quantity']));
@@ -88,19 +89,21 @@ if (isset($_POST['update_quantity'])) {
         $stmt->close();
     }
 
-    // Trả về HTML mới cho popup
+    // Return new HTML for the popup
     include 'cart_content.php';
     exit();
 }
 
-// Tính tổng tiền giỏ hàng
+
+// Calculate total cart price
 $total_price = 0;
 foreach ($_SESSION['cart'] as $item) {
     $total_price += $item['price'] * $item['quantity'];
 }
 
 
-// --- Xử lý đăng nhập ---
+
+// --- Login processing ---
 if (isset($_POST['login_submit'])) {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -126,15 +129,15 @@ if (isset($_POST['login_submit'])) {
             }
             exit();
         } else {
-            echo "<script>alert('Mật khẩu không đúng');</script>";
+            echo "<script>alert('Password is incorrect');</script>";
         }
     } else {
-        echo "<script>alert('Email không tồn tại');</script>";
+        echo "<script>alert('Email does not exist');</script>";
     }
     $stmt->close();
 }
 
-// --- Xử lý đăng ký ---
+// --- Registration processing ---
 if (isset($_POST['register_submit'])) {
     $name = trim($_POST['name'] ?? '');
     $dob = $_POST['dob'] ?? '';
@@ -145,7 +148,7 @@ if (isset($_POST['register_submit'])) {
     $confirm_password = $_POST['confirm_password'] ?? '';
 
     if ($password !== $confirm_password) {
-        echo "<script>alert('Mật khẩu không khớp'); window.location.href='index.php';</script>";
+        echo "<script>alert('Passwords do not match'); window.location.href='index.php';</script>";
         exit;
     }
 
@@ -155,7 +158,7 @@ if (isset($_POST['register_submit'])) {
     $stmt->store_result();
 
     if ($stmt->num_rows > 0) {
-        echo "<script>alert('Email đã tồn tại'); window.location.href='index.php';</script>";
+        echo "<script>alert('Email already exists'); window.location.href='index.php';</script>";
     } else {
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
         $insert = $conn->prepare(
@@ -165,9 +168,9 @@ if (isset($_POST['register_submit'])) {
         $insert->bind_param("ssssss", $name, $dob, $gender, $phone, $email, $hashed_password);
 
         if ($insert->execute()) {
-            echo "<script>alert('Đăng ký thành công!'); window.location.href='index.php';</script>";
+            echo "<script>alert('Registration successful!'); window.location.href='index.php';</script>";
         } else {
-            echo "<script>alert('Lỗi đăng ký');</script>";
+            echo "<script>alert('Registration error');</script>";
         }
         $insert->close();
     }
@@ -175,7 +178,7 @@ if (isset($_POST['register_submit'])) {
 }
 
 
-// --- Lấy danh sách sản phẩm mới nhất ---
+// --- Get the latest product list ---
 $product_list = [];
 $sql = "SELECT * FROM products ORDER BY id DESC LIMIT 12";
 if ($res = $conn->query($sql)) {
@@ -186,15 +189,19 @@ if ($res = $conn->query($sql)) {
 }
 $conn->close();
 
-// Trạng thái đăng nhập
+
+// Login status
 $is_logged_in = isset($_SESSION['id']);
 $user_name = $_SESSION['name'] ?? '';
 
-// Tổng số lượng sản phẩm
+
+// Total number of products
 $total_quantity = 0;
 foreach ($_SESSION['cart'] as $item) {
     $total_quantity += $item['quantity'];
 }
+
+
 ?>
 
 
@@ -211,19 +218,19 @@ foreach ($_SESSION['cart'] as $item) {
 
 <body>
 
-    <!-- Thanh điều hướng -->
+   <!-- Navigation bar -->
     <nav class="navbar">
-            <div class="container">
-                <div class="header-navbar">
-                    <ul class="navbar-links">
-                        <li><a href="index.php">Home</a></li>
-                        <li><a href="featured_products.php">Best Seller</a></li>
-                    </ul>
-                </div>
-                <a href="index.php" class="logo">
-                    <img src="../images/logo.png" alt="Clarins Logo" class="logo-img">
-                </a>
-                <div class="navbar-icons">
+        <div class="container">
+            <div class="header-navbar">
+                <ul class="navbar-links">
+                    <li><a href="index.php">Home</a></li>
+                    <li><a href="featured_products.php">Best Seller</a></li>
+                </ul>
+            </div>
+            <a href="index.php" class="logo">
+                <img src="../images/logo.png" alt="Clarins Logo" class="logo-img">
+            </a>
+            <div class="navbar-icons">
                 <?php if ($is_logged_in): ?>
                     <span class="user-greeting">Hello, <?= htmlspecialchars($user_name) ?>!</span>
                     <a href="../logout.php" class="icon"><i class="fas fa-sign-out-alt"></i> Log Out</a>
@@ -242,9 +249,8 @@ foreach ($_SESSION['cart'] as $item) {
                     <?php include 'visitor_counter.php'; ?>
                 </div>
             </div>
-            </div>
-        </nav>
-
+        </div>
+    </nav>
 
     <main>
 
@@ -255,59 +261,59 @@ foreach ($_SESSION['cart'] as $item) {
             <h2 class="expertise-title">Your skin. Our expertise.</h2>
             <p class="expertise-desc">DISCOVER OUR PLANT-POWERED FORMULAS</p>
             <div class="expertise-categories">
-                <<div class="expertise-item">
+                <div class="expertise-item">
                     <img src="../images/face.png" alt="Face" class="expertise-img">
                     <div class="expertise-label">FACE</div>
                     <a href="face_products.php" class="expertise-link">SHOP NOW</a>
                 </div>
-                <div class="expertise-item">
-                    <img src="../images/makeup.png" alt="Makeup" class="expertise-img">
-                    <div class="expertise-label">MAKEUP</div>
-                    <a href="makeup_products.php" class="expertise-link">SHOP NOW</a>
-                </div>
-                <div class="expertise-item">
-                    <img src="../images/body.png" alt="Body" class="expertise-img">
-                    <div class="expertise-label">BODY</div>
-                    <a href="body_products.php" class="expertise-link">SHOP NOW</a>
-                </div>
-                <div class="expertise-item">
-                    <img src="../images/men.png" alt="Men" class="expertise-img">
-                    <div class="expertise-label">MEN</div>
-                    <a href="men_products.php" class="expertise-link">SHOP NOW</a>
-                </div>
+            <div class="expertise-item">
+                <img src="../images/makeup.png" alt="Makeup" class="expertise-img">
+                <div class="expertise-label">MAKEUP</div>
+                <a href="makeup_products.php" class="expertise-link">SHOP NOW</a>
+            </div>
+            <div class="expertise-item">
+                <img src="../images/body.png" alt="Body" class="expertise-img">
+                <div class="expertise-label">BODY</div>
+                <a href="body_products.php" class="expertise-link">SHOP NOW</a>
+            </div>
+            <div class="expertise-item">
+                <img src="../images/men.png" alt="Men" class="expertise-img">
+                <div class="expertise-label">MEN</div>
+                <a href="men_products.php" class="expertise-link">SHOP NOW</a>
             </div>
         </section>
-       <!-- Sản phẩm nổi bật -->
-  <section class="featured-products">
-    <?php if (!empty($product_list)): ?>
-      <?php foreach ($product_list as $row):
-        $id = (int)$row['id'];
-        $name = htmlspecialchars($row['name']);
-        $priceRaw = (float)$row['price'];
-        $price = number_format($priceRaw, 0, ',', '.');
-        $image = $row['image_url'];
-        $imageArr = json_decode($image, true);
-      ?>
-      <div class="product-item">
-        <img src="<?= $imageArr[0] ?? "" ?>" alt="<?= $name ?>" class="product-img">
-        <p class="product-name"><?= $name ?? "" ?></p>
-        <p class="product-price"><?= $price ?? "0" ?> VNĐ</p>
-        <a href="product_detail.php?id=<?= $id ?? 0 ?>" class="view-detail-btn">More Details</Details></a>
-        <form method="POST" action="index.php">
-          <input type="hidden" name="id" value="<?= $id ?? 0 ?>">
-          <input type="hidden" name="name" value="<?= $name ?? "" ?>">
-          <input type="hidden" name="price" value="<?= $priceRaw ?? 0 ?>">
-          <input type="hidden" name="image" value="<?= $image ?? "" ?>">
-          <button type="submit" name="add_to_cart" class="buy-now-btn">Buy Now</button>
-        </form>
-      </div>
-      <?php endforeach; ?>
-    <?php else: ?>
-      <p class="no-products">No Products Yet</p>
-    <?php endif; ?>
-  </section> 
-     
-      
+        <!-- Featured Products -->
+
+        <section class="featured-products">
+            <?php if (!empty($product_list)): ?>
+                <?php foreach ($product_list as $row):
+                    $id = (int)$row['id'];
+                    $name = htmlspecialchars($row['name']);
+                    $priceRaw = (float)$row['price'];
+                    $price = number_format($priceRaw, 0, ',', '.');
+                    $image = $row['image_url'];
+                    $imageArr = json_decode($image, true);
+                ?>
+                    <div class="product-item">
+                        <img src="<?= $imageArr[0] ?? "" ?>" alt="<?= $name ?>" class="product-img">
+                        <p class="product-name"><?= $name ?? "" ?></p>
+                        <p class="product-price"><?= $price ?? "0" ?> VNĐ</p>
+                        <a href="product_detail.php?id=<?= $id ?? 0 ?>" class="view-detail-btn">More Details</Details></a>
+                        <form method="POST" action="index.php">
+                            <input type="hidden" name="id" value="<?= $id ?? 0 ?>">
+                            <input type="hidden" name="name" value="<?= $name ?? "" ?>">
+                            <input type="hidden" name="price" value="<?= $priceRaw ?? 0 ?>">
+                            <input type="hidden" name="image" value="<?= $image ?? "" ?>">
+                            <button type="submit" name="add_to_cart" class="buy-now-btn">Buy Now</button>
+                        </form>
+                    </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p class="no-products">No Products Yet</p>
+            <?php endif; ?>
+        </section>
+
+
 
         <section class="why-earthly-section">
             <h2 class="why-earthly-title">Why Earthly?</h2>
@@ -388,62 +394,62 @@ foreach ($_SESSION['cart'] as $item) {
 
 
     <!-- Popup Cart -->
-<div id="cartPopup" class="popup" style="display:none;">
-    <div class="popup-content" id="popupContent"></div>
-    <span class="close" onclick="closeCartPopup()">&times;</span>
-</div>
+    <div id="cartPopup" class="popup" style="display:none;">
+        <div class="popup-content" id="popupContent"></div>
+        <span class="close" onclick="closeCartPopup()">&times;</span>
+    </div>
 
-<!-- JavaScript -->
-<script>
-    // Mở popup giỏ hàng
-    function openCartPopup() {
-        fetch('cart_content.php')
-            .then(response => {
-                if (!response.ok) throw new Error('Network response was not ok');
-                return response.text();
-            })
-            .then(html => {
-                document.getElementById('popupContent').innerHTML = html;
-                document.getElementById('cartPopup').style.display = 'flex';
-            })
-            .catch(error => {
-                console.error('Lỗi tải giỏ hàng:', error);
-            });
-    }
-
-    // Đóng popup
-    function closeCartPopup() {
-        document.getElementById('cartPopup').style.display = 'none';
-    }
-
-    // Đóng khi click ra ngoài popup-content
-    window.addEventListener('click', function(event) {
-        const popup = document.getElementById('cartPopup');
-        const popupContent = document.getElementById('popupContent');
-        if (event.target === popup) {
-            closeCartPopup();
+    <!-- JavaScript -->
+    <script>
+        // Open shopping cart popup
+        function openCartPopup() {
+            fetch('cart_content.php')
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.text();
+                })
+                .then(html => {
+                    document.getElementById('popupContent').innerHTML = html;
+                    document.getElementById('cartPopup').style.display = 'flex';
+                })
+                .catch(error => {
+                    console.error('Lỗi tải giỏ hàng:', error);
+                });
         }
-    });
 
-    // Cập nhật số lượng sản phẩm trong giỏ qua Ajax
-     function updateQuantity(index, quantity) {
-        fetch('index.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            body: `update_quantity=1&index=${index}&quantity=${quantity}`
-        })
-        .then(response => response.text())
-        .then(html => {
-            document.getElementById('popupContent').innerHTML = html;
-        })
-        .catch(error => {
-            console.error('Lỗi cập nhật giỏ hàng:', error);
+        // Close shopping cart popup
+        function closeCartPopup() {
+            document.getElementById('cartPopup').style.display = 'none';
+        }
+
+        // Close when clicking out of popup-content
+        window.addEventListener('click', function(event) {
+            const popup = document.getElementById('cartPopup');
+            const popupContent = document.getElementById('popupContent');
+            if (event.target === popup) {
+                closeCartPopup();
+            }
         });
-    }
 
-        // Đăng nhập popup
+        // Update quantity of products in cart via Ajax
+        function updateQuantity(index, quantity) {
+            fetch('index.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `update_quantity=1&index=${index}&quantity=${quantity}`
+                })
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('popupContent').innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error updating cart:', error);
+                });
+        }
+
+        // Login popup
         function openLoginPopup() {
             document.getElementById('loginPopup').style.display = 'flex';
         }
@@ -452,7 +458,7 @@ foreach ($_SESSION['cart'] as $item) {
             document.getElementById('loginPopup').style.display = 'none';
         }
 
-        // Đóng khi click ngoài popup
+        // Close when clicked outside popup
         window.addEventListener('click', function(event) {
             const popup = document.getElementById('loginPopup');
             const content = document.querySelector('#loginPopup .popup-content');
@@ -461,7 +467,7 @@ foreach ($_SESSION['cart'] as $item) {
             }
         });
 
-        // Đăng ký popup
+        // Register popup
         function openRegisterPopup() {
             document.getElementById('registerPopup').style.display = 'flex';
         }
@@ -607,7 +613,7 @@ foreach ($_SESSION['cart'] as $item) {
             color: #cc3366;
         }
 
-        /* Responsive (mobile chỉnh nhỏ hơn) */
+       /* Responsive (mobile adjust smaller) */
         @media screen and (max-width: 480px) {
             .popup-content {
                 padding: 25px 20px;
@@ -618,45 +624,48 @@ foreach ($_SESSION['cart'] as $item) {
 
 
 
-    <!-- Popup Đăng nhập -->
+    <!-- Login Popup -->
     <div id="loginPopup" class="popup" style="display:none;">
         <div class="popup-content">
             <span class="close" onclick="closeLoginPopup()">&times;</span>
-            <h2>Đăng nhập</h2>
+            <h2>Login</h2>
             <form method="POST" action="">
                 <input type="email" name="email" placeholder="Email" required>
                 <input type="password" name="password" placeholder="Mật khẩu" required>
-                <button type="submit" name="login_submit">Đăng nhập</button>
+                <button type="submit" name="login_submit">Login</button>
                 <p style="margin-top: 10px;">
-                    <a href="forgot_password.php">Quên mật khẩu?</a>
+                    <a href="forgot_password.php">Forgot Password?</a> 
                 </p>
             </form>
         </div>
     </div>
 
-    <!-- Popup Đăng ký -->
+
+
+<!-- Sign Up Popup -->
     <div id="registerPopup" class="popup" style="display:none;">
         <div class="popup-content">
             <span class="close" onclick="closeRegisterPopup()">&times;</span>
-            <h2>Đăng ký tài khoản</h2>
+            <h2>Register an account</h2>
             <form method="POST" action="">
-                <input type="text" name="name" placeholder="Họ và tên" required><br>
-                <input type="date" name="dob" placeholder="Ngày sinh" required><br>
+                <input type="text" name="name" placeholder="Full name" required><br>
+                <input type="date" name="dob" placeholder="Date of birth" required><br>
                 <select name="gender" required>
-                    <option value="">Giới tính</option>
-                    <option value="Male">Nam</option>
-                    <option value="Female">Nữ</option>
-                    <option value="Other">Khác</option>
+                    <option value="">Sex</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
                 </select><br>
-                <input type="text" name="phone" placeholder="Số điện thoại" required><br>
+                <input type="text" name="phone" placeholder="Phone Number" required><br>
                 <input type="email" name="email" placeholder="Email" required><br>
-                <input type="password" name="password" placeholder="Mật khẩu" required><br>
-                <input type="password" name="confirm_password" placeholder="Nhập lại mật khẩu" required><br>
-                <button type="submit" name="register_submit">Đăng ký</button>
+                <input type="password" name="password" placeholder="Password" required><br>
+                <input type="password" name="confirm_password" placeholder="Re-enter the password" required><br>
+                <button type="submit" name="register_submit">Register</button>
             </form>
         </div>
 
     </div>
+</body>
+</html>                 
 
-
-</div>
+    
