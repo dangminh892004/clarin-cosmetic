@@ -74,3 +74,7 @@
 [2025-06-01 08:27:43] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
 [2025-06-01 08:29:32] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
 [2025-06-01 08:31:34] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 10:01:59] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 10:02:01] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 10:02:03] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460
+[2025-06-01 10:02:05] Error: Out of range value for column 'price' at row 1 (Code: 1264) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\ProductDAO.php on line 460

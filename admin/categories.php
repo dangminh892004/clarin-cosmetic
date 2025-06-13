@@ -25,14 +25,11 @@ $categoryController = new CategoryController($categoryDAO);
 
 function setBadge($status)
 {
-    switch (strtolower($status)) {
-        case 'active':
-            return '<span class="badge bg-success text-white">Active</span>';
-        case 'inactive':
-            return '<span class="badge bg-secondary text-white">Inactive</span>';
-        default:
-            return '<span class="badge bg-secondary text-white">Unknown</span>';
-    }
+    return match (strtolower($status)) {
+        'active' => '<span class="badge bg-success text-white">Active</span>',
+        'inactive' => '<span class="badge bg-secondary text-white">Inactive</span>',
+        default => '<span class="badge bg-secondary text-white">Unknown</span>',
+    };
 }
 
 function setSortBy($column)
@@ -551,7 +548,7 @@ function setSortBy($column)
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'DELETE',
-                    url: `./api/${type}s/delete.php?id=${id}`,
+                    url: `./api/${type === "brand" ? "brands": "categories"}/delete.php?id=${id}`,
                     dataType: "json"
                 }).done((response, textStatus, jqXHR) => {
                     console.log("Status:", jqXHR.status);

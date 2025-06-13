@@ -493,17 +493,41 @@ $connection = $database->get_connection();
 
         // Legend
         svg.append("rect")
-            .attr("x", size.width - 120)
+            .attr("x", size.width - 80)
             .attr("y", 8)
             .attr("width", 18)
             .attr("height", 10)
             .attr("fill", "#0d7fe9");
         svg.append("text")
-            .attr("x", size.width - 95)
+            .attr("x", size.width - 55)
             .attr("y", 18)
             .attr("font-size", 14)
             .attr("fill", "#444")
             .text(currentYear);
+        svg.append("rect")
+            .attr("x", size.width - 160)
+            .attr("y", 8)
+            .attr("width", 18)
+            .attr("height", 10)
+            .attr("fill", "#16bc5a");
+        svg.append("text")
+            .attr("x", size.width - 135)
+            .attr("y", 18)
+            .attr("font-size", 14)
+            .attr("fill", "#444")
+            .text("Current");
+        svg.append("rect")
+            .attr("x", size.width - 230)
+            .attr("y", 8)
+            .attr("width", 18)
+            .attr("height", 10)
+            .attr("fill", "#e94e0d");
+        svg.append("text")
+            .attr("x", size.width - 205)
+            .attr("y", 18)
+            .attr("font-size", 14)
+            .attr("fill", "#444")
+            .text("Hover");
 
         // Add a vertical line at x=size.width
         svg.append("line")
@@ -549,6 +573,12 @@ $connection = $database->get_connection();
         }).done((response, textStatus, jqXHR) => {
             if (jqXHR.status === 200) {
                 const data = JSON.parse(response.data);
+
+                if (data.code && data.code !== 200) {
+                    console.error("Error fetching orders:", data.message);
+                    toastr.error(data.message, "Error", toastrOptions);
+                    return;
+                }
 
                 getThisMonthRevenue(data);
                 getRevenueByDate(data);

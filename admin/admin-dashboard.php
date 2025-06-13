@@ -154,6 +154,7 @@ session_start();
 
 <script src="./js/admin-main.js" type="text/javascript" charset="UTF-8"></script>
 <script src="./js/admin-revenue.js" type="text/javascript" charset="UTF-8"></script>
+<script src="./js/toastr.js" type="text/javascript" charset="UTF-8"></script>
 
 <script lang="javascript">
     const currentYear = new Date().getFullYear();
@@ -173,7 +174,14 @@ session_start();
         }).done((response, textStatus, jqXHR) => {
             if (jqXHR.status === 200) {
                 const data = JSON.parse(response.data);
-                $("#total_products").text(data.length);
+
+                if (data.code && data.code !== 200) {
+                    console.error("Error fetching products:", data.message);
+                    toastr.error(data.message, "Error", toastrOptions);
+                    return;
+                }
+
+                $("#total_products").text(data.length || 0);
 
                 const thisMonthProducts = data.filter(product => {
                     return new Date(product.createAt).getMonth() === currentMonth &&
@@ -201,7 +209,7 @@ session_start();
                         .addClass("fa-arrow-down-long");
                 }
 
-                $("#products_compare_to_previous").text(percentageChange.toFixed(2) + "%");
+                $("#products_compare_to_previous").text(percentageChange.toFixed(2) || 0 + "%");
             } else {
                 console.error("Error fetching products:", response.message);
             }
@@ -218,6 +226,12 @@ session_start();
         }).done((response, textStatus, jqXHR) => {
             if (jqXHR.status === 200) {
                 const data = JSON.parse(response.data);
+
+                if (data.code && data.code !== 200) {
+                    console.error("Error fetching orders:", data.message);
+                    toastr.error(data.message, "Error", toastrOptions);
+                    return;
+                }
 
                 getThisMonthRevenue(data);
                 getRevenueByDate(data);
@@ -249,7 +263,7 @@ session_start();
                 $("#total_revenue").text(totalRevenue.toLocaleString("en-US", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
-                }));
+                }) || 0);
 
                 var ordersThisMonth = data.filter(order => {
                     return new Date(order.orderedDate).getMonth() === new Date().getMonth() &&
@@ -275,9 +289,9 @@ session_start();
                         .addClass("fa-arrow-up-long");
                 }
                 $("#orders_compare_to_previous").text(((ordersThisMonth / (orderLength - ordersThisMonth)) * 100).toFixed(2) + "%");
-                $("#order_length").text(orderLength);
+                $("#order_length").text(orderLength || 0);
 
-                $("#total_customers").text(totalCustomers);
+                $("#total_customers").text(totalCustomers || 0);
             } else {
                 console.error("Error fetching orders:", data.message);
             }

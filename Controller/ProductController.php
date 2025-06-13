@@ -11,26 +11,6 @@ class ProductController extends Controller
 {
     public function __construct(private ProductDAO $dao) {}
 
-    public function getAll()
-    {
-        echo $this->dao->getAll();
-    }
-
-    public function getAllActive()
-    {
-        echo $this->dao->getAllActive();
-    }
-
-    public function getTopSelling()
-    {
-        echo $this->dao->getTopSelling();
-    }
-
-    public function getById($id)
-    {
-        echo $this->dao->getOne("id", $id);
-    }
-
     public function getByCategory(int $categoryId)
     {
         if (!isset($categoryId)) {
@@ -87,103 +67,6 @@ class ProductController extends Controller
         }
 
         echo $this->dao->getByBrand($brandId);
-    }
-
-
-    // Chưa xử lý được trường hợp product đã tồn tại
-    public function create()
-    {
-        $data = (array) json_decode(file_get_contents("php://input"), true);
-
-        $errors = $this->get_validation_errors($data);
-        if (!empty($errors)) {
-            http_response_code(422);
-            exit(setUnescapedAndPrettyJsonFlags([
-                "code" => 422,
-                "code_message" => "Unprocessable Entity",
-                "message" => "Validation errors",
-                "errors" => $errors
-            ]));
-        }
-
-        $id = $this->dao->create($data);
-
-        http_response_code(201);
-        echo setUnescapedAndPrettyJsonFlags([
-            "message" => "Product created successfully.",
-            "id" => $id
-        ]);
-    }
-
-    public function update($pid)
-    {
-        if (!is_numeric($pid)) {
-            http_response_code(400);
-            echo setUnescapedAndPrettyJsonFlags([
-                "code" => 400,
-                "message" => "Invalid ID format"
-            ]);
-            return;
-        }
-
-        $data = (array) json_decode(file_get_contents("php://input"), true);
-
-        $errors = $this->get_validation_errors($data);
-        if (!empty($errors)) {
-            http_response_code(422);
-            exit(setUnescapedAndPrettyJsonFlags([
-                "code" => 422,
-                "code_message" => "Unprocessable Entity",
-                "message" => "Validation errors",
-                "errors" => $errors
-            ]));
-        }
-
-        $product = json_decode($this->dao->getOne("id", $pid), true);
-
-        $rows = $this->dao->patch($product, $data);
-
-        if ($rows == 0) {
-            http_response_code(304);
-            echo setUnescapedAndPrettyJsonFlags([
-                "code" => 304,
-                "message" => "No changes made to product with id $pid."
-            ]);
-            return;
-        }
-
-        http_response_code(201);
-        echo setUnescapedAndPrettyJsonFlags([
-            "message" => "Product updated successfully."
-        ]);
-    }
-
-    public function delete(int $id)
-    {
-        if (!is_numeric($id)) {
-            http_response_code(400);
-            echo setUnescapedAndPrettyJsonFlags([
-                "code" => 400,
-                "message" => "Invalid ID format"
-            ]);
-            return;
-        }
-
-        $rows = $this->dao->delete($id);
-        if ($rows == 0) {
-            echo setUnescapedAndPrettyJsonFlags([
-                "code" => 404,
-                "message" => "The product with id $id is not found."
-            ]);
-            http_response_code(404);
-            return;
-        }
-
-        http_response_code(200);
-        echo setUnescapedAndPrettyJsonFlags([
-            "message" => "The product with id $id is deleted successfully.",
-            "rows" => $rows
-        ]);
     }
 
     public function get_validation_errors(array $data): array

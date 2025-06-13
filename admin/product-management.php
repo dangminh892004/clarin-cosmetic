@@ -23,14 +23,11 @@ $controller = new ProductController($dao);
 
 function setBadge($status)
 {
-    switch (strtolower($status)) {
-        case 'active':
-            return '<span class="badge bg-success text-white">Active</span>';
-        case 'inactive':
-            return '<span class="badge bg-secondary text-white">Inactive</span>';
-        default:
-            return '<span class="badge bg-secondary text-white">Unknown</span>';
-    }
+    return match (strtolower($status)) {
+        'active' => '<span class="badge bg-success text-white">Active</span>',
+        'inactive' => '<span class="badge bg-secondary text-white">Inactive</span>',
+        default => '<span class="badge bg-secondary text-white">Unknown</span>',
+    };
 }
 
 function setSortBy($column)
@@ -379,13 +376,11 @@ function setSortBy($column)
 
             const product = <?php echo json_encode($products); ?>.find(product => product.id == productId);
 
-            let img = JSON.parse(product.image_url || "[]")
+            let img = JSON.parse(product.imageUrl || "[]")
                 .map((img) => img.trim())
                 .filter(Boolean) // Filter out empty strings
                 .join("\n");
-            product.image_url = img;
-
-            console.log(product);
+            product.imageUrl = img;
 
             if (product) {
                 $('#product-id').val(product.id);
