@@ -2,16 +2,12 @@
 
 namespace Src\DAO;
 
-use mysqli_result;
-
 require_once dirname(__DIR__) . "/Utils/functions.php";
 require_once dirname(__DIR__) . "/Entity/Brand.php";
 require_once dirname(__DIR__) . "/Utils/ErrorHandler.php";
 require_once __DIR__ . "/BrandCategoryDAO.php";
 
-use mysqli;
 use mysqli_sql_exception;
-use mysqli_stmt;
 use Src\Entity\Brand;
 use Src\Utils\ErrorHandler;
 

@@ -7,10 +7,7 @@ require_once dirname(__DIR__) . "/Entity/Category.php";
 require_once dirname(__DIR__) . "/Utils/ErrorHandler.php";
 require_once __DIR__ . "/BrandCategoryDAO.php";
 
-use mysqli;
-use mysqli_result;
 use mysqli_sql_exception;
-use mysqli_stmt;
 use Src\Entity\Category;
 use Src\Utils\ErrorHandler;
 

@@ -23,14 +23,11 @@ $controller = new ProductController($dao);
 
 function setBadge($status)
 {
-    switch (strtolower($status)) {
-        case 'active':
-            return '<span class="badge bg-success text-white">Active</span>';
-        case 'inactive':
-            return '<span class="badge bg-secondary text-white">Inactive</span>';
-        default:
-            return '<span class="badge bg-secondary text-white">Unknown</span>';
-    }
+    return match (strtolower($status)) {
+        'active' => '<span class="badge bg-success text-white">Active</span>',
+        'inactive' => '<span class="badge bg-secondary text-white">Inactive</span>',
+        default => '<span class="badge bg-secondary text-white">Unknown</span>',
+    };
 }
 
 function setSortBy($column)
@@ -209,7 +206,7 @@ function setSortBy($column)
                             }
 
                             // Display the filtered and sorted data
-                            if (empty($filteredSortedData) || (isset($filteredSortedData[0]) && $filteredSortedData[0] === 404)) {
+                            if (empty($filteredSortedData)) {
                                 echo "<tr><td colspan='12' class='text-center'>No records found</td></tr>";
                             } else {
                                 foreach ($sortedData as $product) {

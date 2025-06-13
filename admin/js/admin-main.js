@@ -30,11 +30,11 @@ const sidebarData = {
         name: "Revenue",
         icon: "fa-chart-line"
     },],
-    system: [{
-        path: "settings",
-        name: "Settings",
-        icon: "fa-gears"
-    },]
+    // system: [{
+    //     path: "settings",
+    //     name: "Settings",
+    //     icon: "fa-gears"
+    // },]
 }
 
 function createSidebarElements() {

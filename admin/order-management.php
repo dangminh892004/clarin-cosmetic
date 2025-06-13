@@ -18,20 +18,14 @@ $controller = new OrderController($dao);
 
 function setBadge($status)
 {
-    switch (strtolower($status)) {
-        case "pending":
-            return "<span class='badge bg-warning text-dark'>Pending</span>";
-        case "paid":
-            return "<span class='badge bg-info text-dark'>Paid</span>";
-        case "shipped":
-            return "<span class='badge bg-primary text-white'>Shipped</span>";
-        case "completed":
-            return "<span class='badge bg-success text-white'>Completed</span>";
-        case "cancelled":
-            return "<span class='badge bg-danger text-white'>Cancelled</span>";
-        default:
-            return "<span class='badge bg-secondary text-white'>Unknown</span>";
-    }
+    return match (strtolower($status)) {
+        "pending"   => "<span class='badge bg-warning text-dark'>Pending</span>",
+        "paid"      => "<span class='badge bg-info text-dark'>Paid</span>",
+        "shipped"   => "<span class='badge bg-primary text-white'>Shipped</span>",
+        "completed" => "<span class='badge bg-success text-white'>Completed</span>",
+        "cancelled" => "<span class='badge bg-danger text-white'>Cancelled</span>",
+        default     => "<span class='badge bg-secondary text-white'>Unknown</span>",
+    };
 }
 
 function setSortBy($column)
@@ -46,6 +40,7 @@ function setSortBy($column)
                 ? '<i class="fas fa-arrow-down"></i>'
                 : "<i class='fas fa-minus'></i>");
     }
+
     return "<i class='fas fa-minus'></i>";
 }
 ?>
@@ -133,14 +128,20 @@ function setSortBy($column)
                             $orders = json_decode($dao->getAll(), true);
                             $id = $_GET['id'] ?? "";
 
+                            // if (isset($orders["code"]) && $orders["code"] === 404) {
+                            //     http_response_code(404);
+                            //     echo "<tr><td colspan='7' class='text-center'>No order found</td></tr>";
+                            // }
+
                             $searchTerm = $_GET["q"] ?? "";
                             $searchTerm = trim($searchTerm); // Trim whitespace
                             $searchTerm = htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); // Escape special characters
 
-                            $criteria = ["id", "userName", "total", "status", "orderedDate"];
+                            $criteria = ["id", "userName", "total", "status", "paymentMethod", "orderedDate"];
 
                             $sortBy = $_GET["sortBy"] ?? "id";
-                            $sortBy = in_array(strtolower($sortBy), $criteria) ? strtolower($sortBy) : "id"; // Default to 'id' if invalid
+                            echo "<script>console.log('Sort By: $sortBy');</script>";
+                            $sortBy = in_array($sortBy, $criteria) ? $sortBy : "id"; // Default to 'id' if invalid
 
                             $sortOrder = $_GET["sortOrder"] ?? "neu";
                             $sortOrder = strtolower($sortOrder) === "asc" ? "asc" : (strtolower($sortOrder) === "desc" ? "desc" : "neu");
@@ -188,15 +189,16 @@ function setSortBy($column)
                             }
 
                             // Display the filtered and sorted data
-                            if (empty($filteredSortedData) || (isset($filteredSortedData[0]) && $filteredSortedData[0] === 404)) {
+                            if (empty($filteredSortedData) || (isset($sortedData[0]) && $sortedData[0] === 404)) {
                                 echo "<tr><td colspan='7' class='text-center'>No records found</td></tr>";
                             } else {
                                 foreach ($sortedData as $order) {
                                     echo "<tr>";
-                                    echo "<td>" . htmlspecialchars($order['id']) . "</td>";
+                                    echo "<td>" . htmlspecialchars($order["id"]) . "</td>";
                                     echo "<td>" . htmlspecialchars($order["userName"]) . "</td>";
                                     echo "<td>" . htmlspecialchars($order["total"]) . "</td>";
                                     echo "<td>" . setBadge(htmlspecialchars($order["status"])) . "</td>";
+
                                     $payments = json_decode($dao->getOrderPaymentMethods($order["id"]), true);
                                     if (empty($payments)) {
                                         $paymentMethod = "N/A";
@@ -211,6 +213,7 @@ function setSortBy($column)
 
                                     echo "<td>" . htmlspecialchars($paymentMethod) . "</td>";
                                     echo "<td>" . htmlspecialchars($order["orderedDate"]) . "</td>";
+
                                     $id = htmlspecialchars($order["id"]);
                                     echo "<td>
                                             <button class='btn btn-outline-primary' data-bs-toggle='modal' data-bs-target='#order-details-modal' 

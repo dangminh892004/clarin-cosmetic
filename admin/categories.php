@@ -25,14 +25,11 @@ $categoryController = new CategoryController($categoryDAO);
 
 function setBadge($status)
 {
-    switch (strtolower($status)) {
-        case 'active':
-            return '<span class="badge bg-success text-white">Active</span>';
-        case 'inactive':
-            return '<span class="badge bg-secondary text-white">Inactive</span>';
-        default:
-            return '<span class="badge bg-secondary text-white">Unknown</span>';
-    }
+    return match (strtolower($status)) {
+        'active' => '<span class="badge bg-success text-white">Active</span>',
+        'inactive' => '<span class="badge bg-secondary text-white">Inactive</span>',
+        default => '<span class="badge bg-secondary text-white">Unknown</span>',
+    };
 }
 
 function setSortBy($column)
@@ -195,7 +192,7 @@ function setSortBy($column)
                                     }
 
                                     // Display the filtered and sorted data
-                                    if (empty($filteredSortedBrands) || (isset($filteredSortedData[0]) && $filteredSortedData[0] === 404)) {
+                                    if (empty($filteredSortedBrands)) {
                                         echo "<tr><td colspan='4' class='text-center'>No records found</td></tr>";
                                     } else {
                                         foreach ($sortedBrands as $brand) {
@@ -318,7 +315,7 @@ function setSortBy($column)
                                     }
 
                                     // Display the filtered and sorted data
-                                    if (empty($filteredSortedCategory) || (isset($filteredSortedData[0]) && $filteredSortedData[0] === 404)) {
+                                    if (empty($filteredSortedCategory)) {
                                         echo "<tr><td colspan='11' class='text-center'>No records found</td></tr>";
                                     } else {
                                         foreach ($sortedCategory as $category) {

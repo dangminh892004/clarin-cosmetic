@@ -11,11 +11,6 @@ class UserController extends Controller
 {
     public function __construct(private UserDAO $dao) {}
 
-    public function getAll()
-    {
-        return $this->dao->getAll();
-    }
-
     public function getById(int $id)
     {
         if (!is_numeric($id)) {
