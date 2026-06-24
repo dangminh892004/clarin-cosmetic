@@ -116,7 +116,8 @@ if (isset($_POST['login_submit'])) {
     if ($stmt->num_rows > 0) {
         $stmt->bind_result($id, $name, $hashed_password, $role);
         $stmt->fetch();
-        if (password_verify($password, $hashed_password)) {
+        // Compare SHA2 hash
+        if (hash('sha256', $password) === $hashed_password) {
             $_SESSION['id'] = $id;
             $_SESSION['name'] = $name;
             $_SESSION['role'] = $role;
@@ -160,7 +161,7 @@ if (isset($_POST['register_submit'])) {
     if ($stmt->num_rows > 0) {
         echo "<script>alert('Email already exists'); window.location.href='index.php';</script>";
     } else {
-        $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+        $hashed_password = hash('sha256', $password);
         $insert = $conn->prepare(
             "INSERT INTO users (name, dob, gender, phone, email, password, role, status, create_at, update_at, logged_in)
             VALUES (?, ?, ?, ?, ?, ?, 1, 1, NOW(), NOW(), 0)"
@@ -315,19 +316,20 @@ foreach ($_SESSION['cart'] as $item) {
 
 
 
-        <section class="why-earthly-section">
-            <h2 class="why-earthly-title">Why Earthly?</h2>
-            <div class="why-earthly-content">
-                <div class="why-earthly-text">
-                    <p>Shop 6,000+ wholesome skincare, organic products and beauty product curated just for 22+ middle to high income background womens.</p>
-                    <p>We offering beauty products and essential skincare items for women made from purely natural ingredients, taken from the earth’s crust.</p>
-                    <p>We are provide their customers with products made out of 100% natural ingredients with no side effects unlike their competitors.</p>
-                </div>
-                <div class="why-earthly-image">
-                    <img src="../images/good-skin-club.png" alt="Good Skin Club">
-                </div>
-            </div>
-        </section>
+        <section id="our-story" class="why-earthly-section">
+    <h2 class="why-earthly-title">Our Story</h2>
+    <div class="why-earthly-content">
+        <div class="why-earthly-text">
+            <p>Founded in 1954 in a Parisian beauty institute, Clarins was created with a visionary purpose: to harness the power of nature in service of beauty and well-being.</p>
+            <p>Today, Clarins is a global leader in luxury skincare, trusted by women around the world. Our products are crafted with high-performing plant-based ingredients, rooted in science, and guided by a deep respect for nature.</p>
+            <p>We believe beauty is more than appearance – it’s about confidence, care, and a commitment to sustainability. At Clarins, every product reflects our passion for natural beauty and our dedication to making women feel empowered, naturally.</p>
+        </div>
+        <div class="why-earthly-image">
+            <img src="../images/good-skin-club.png" alt="Clarins Natural Beauty">
+        </div>
+    </div>
+</section>
+
 
         <section class="instagram-section">
             <h2 class="instagram-title">Products and discounts on Instagram</h2>
@@ -353,7 +355,7 @@ foreach ($_SESSION['cart'] as $item) {
                 <div class="col-md-3 mb-4">
                     <h6 class="fw-bold">Customer Service</h6>
                     <ul class="list-unstyled">
-                        <li><a href="index.php">Our Story</a></li>
+                        <li><a href="#our-story">Our Story</a></li>
                         <li><a href="contact_us.php">Contact Us</a></li>
                         <li><a href="shipping_policy.php">Shipping Policy</a></li>
                     </ul>
@@ -633,9 +635,6 @@ foreach ($_SESSION['cart'] as $item) {
                 <input type="email" name="email" placeholder="Email" required>
                 <input type="password" name="password" placeholder="Mật khẩu" required>
                 <button type="submit" name="login_submit">Login</button>
-                <p style="margin-top: 10px;">
-                    <a href="forgot_password.php">Forgot Password?</a> 
-                </p>
             </form>
         </div>
     </div>

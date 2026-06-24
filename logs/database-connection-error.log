@@ -1,2 +1,4 @@
 [2025-05-17 19:32:50] Error: Access denied for user ''@'localhost' (using password: NO) (Code: 1045) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\DatabaseConnector.php on line 52
 [2025-05-17 19:34:10] Error: Access denied for user 'root'@'localhost' (using password: NO) (Code: 1045) in D:\XAMPP\htdocs\clarin-cosmetic\DAO\DatabaseConnector.php on line 52
+[2026-06-24 10:38:00] Error: Unknown database 'clarins_cosmetics' (Code: 1049) in D:\xampp\htdocs\SourceCode\SourceCode\duan\DAO\DatabaseConnector.php on line 52
+[2026-06-24 10:40:11] Error: Unknown database 'clarins_cosmetics' (Code: 1049) in D:\xampp\htdocs\SourceCode\SourceCode\duan\DAO\DatabaseConnector.php on line 52

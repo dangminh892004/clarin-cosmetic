@@ -10,7 +10,7 @@ if (empty($_SESSION['cart'])) {
 
 // Check login
 if (!isset($_SESSION['id'])) {
-    echo "<script>alert('You need to log in to proceed with payment!'); window.location.href='login.php';</script>";
+    echo "<script>alert('You need to log in to proceed with payment!'); window.location.href='index.php';</script>";
     exit();
 }
 
@@ -49,12 +49,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // 3. Insert payment info
         $payment_method = "COD";
         $payment_status = "pending";
-        $stmt3 = $conn->prepare("INSERT INTO payments (order_id, payment_method, payment_status) VALUES (?, ?, ?)");
+        $stmt3 = $conn->prepare("INSERT INTO payments (order_id, payment_method, status) VALUES (?, ?, ?)");
         $stmt3->bind_param("iss", $order_id, $payment_method, $payment_status);
         $stmt3->execute();
         $stmt3->close();
         
-        // Clear previous payment info for this order
+        // Clear previous payment info for this order anh dùng cái này để xóa các payment không có order_id 
         $stmt = $conn->prepare("DELETE FROM payments WHERE order_id IS NULL");
         $stmt->execute();
         $stmt->close();
